@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Android PRD Generator v2.4 — Production-Ready</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================
+       BASE & TYPOGRAPHY
+       ========================================= */
+    :root {
+      color-scheme: light;
+    }
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Selectable option card */
+    .option-card {
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .option-card.is-selected {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+      color: #312e81;
+    }
+
+    /* Stepper tab */
+    .step-tab.is-active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Toggle switch */
+    .toggle-track {
+      transition: background-color 0.2s ease;
+    }
+    .toggle-thumb {
+      transition: transform 0.2s ease;
+    }
+    input:checked + .toggle-track {
+      background-color: #4f46e5;
+    }
+    input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(1.25rem);
+    }
+
+    /* Toast transition */
+    #toast {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    /* =========================================
+       PRINT / PDF STYLES
+       ========================================= */
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #workspaceMain {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      #panelPreview {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      #previewScrollArea {
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      #prdDocumentCard {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 overflow-x-hidden">
+
+  <!-- =========================================
+       STICKY TOP HEADER
+       ========================================= -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect>
+            <path d="M9 7h6M9 11h6M9 15h4"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Android PRD Generator v2.4</h1>
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Production-Ready</span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">PRD standar industri &amp; Prompt AI siap eksekusi untuk aplikasi Android</p>
+        </div>
+      </div>
+
+      <!-- Preset Selector & Reset -->
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <div class="relative flex-1 sm:flex-initial">
+          <select id="presetSelector" aria-label="Pilih Template Preset" class="w-full sm:w-72 appearance-none rounded-xl border border-slate-300 bg-slate-50 hover:bg-white pl-3.5 pr-9 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer">
+            <option value="">Pilih Template Preset...</option>
+            <option value="keuangan">1. Keuangan (Finance &amp; Expense)</option>
+            <option value="ecommerce">2. E-Commerce (Online Shop)</option>
+            <option value="berita">3. Berita / RSS (News Reader)</option>
+            <option value="edukasi">4. Edukasi &amp; Pembelajaran</option>
+            <option value="utilitas">5. Utilitas &amp; Produktivitas</option>
+            <option value="gaya_hidup">6. Gaya Hidup, Kesehatan &amp; Ibadah</option>
+            <option value="komunitas">7. Komunitas &amp; Sosial (UGC)</option>
+            <option value="media">8. Media, Hiburan &amp; Streaming</option>
+            <option value="perjalanan">9. Perjalanan, Peta &amp; Direktori</option>
+            <option value="game">10. Game Kasual &amp; Kuis</option>
+          </select>
+          <svg class="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </div>
+        <button type="button" id="btnReset" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 transition cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"></path>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tab Switcher -->
+    <div class="lg:hidden border-t border-slate-200 bg-slate-50 px-4 py-2 grid grid-cols-2 gap-2">
+      <button type="button" id="mobTabForm" class="py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm cursor-pointer">Edit Form</button>
+      <button type="button" id="mobTabPreview" class="py-2 px-3 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 cursor-pointer">Lihat Hasil</button>
+    </div>
+  </header>
+
+  <!-- =========================================
+       MAIN SPLIT WORKSPACE
+       ========================================= -->
+  <main id="workspaceMain" class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100vh-76px)] lg:overflow-hidden">
+
+    <!-- LEFT PANEL: 5-STEP WIZARD -->
+    <section id="panelForm" class="no-print lg:col-span-5 xl:col-span-5 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm lg:h-full lg:overflow-hidden">
+      <!-- Stepper Tabs -->
+      <div class="p-3 border-b border-slate-200 bg-slate-50/70 rounded-t-2xl">
+        <div class="grid grid-cols-5 gap-1.5" role="tablist" aria-label="Langkah Wizard">
+          <button type="button" data-step="1" class="step-tab is-active flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-semibold transition cursor-pointer">
+            <span class="text-[10px] opacity-80">1</span>
+            <span class="truncate max-w-full">Identitas</span>
+          </button>
+          <button type="button" data-step="2" class="step-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-semibold transition cursor-pointer">
+            <span class="text-[10px] opacity-80">2</span>
+            <span class="truncate max-w-full">Fitur</span>
+          </button>
+          <button type="button" data-step="3" class="step-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-semibold transition cursor-pointer">
+            <span class="text-[10px] opacity-80">3</span>
+            <span class="truncate max-w-full">Teknis</span>
+          </button>
+          <button type="button" data-step="4" class="step-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-semibold transition cursor-pointer">
+            <span class="text-[10px] opacity-80">4</span>
+            <span class="truncate max-w-full">Bisnis</span>
+          </button>
+          <button type="button" data-step="5" class="step-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-semibold transition cursor-pointer">
+            <span class="text-[10px] opacity-80">5</span>
+            <span class="truncate max-w-full">Build &amp; QA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Step Content -->
+      <div id="formScrollArea" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+
+        <!-- STEP 1: Identitas & Masalah -->
+        <div id="step-1" class="step-pane space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-900">1. Identitas &amp; Masalah</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Identitas rilis aplikasi, masalah utama, solusi, serta metrik keberhasilan (KPI).</p>
+          </div>
+
+          <div>
+            <label for="appName" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Aplikasi</label>
+            <input type="text" id="appName" placeholder="Contoh: CatatKas Keluarga" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label for="tagline" class="block text-xs font-semibold text-slate-700 mb-1.5">Tagline Singkat</label>
+            <input type="text" id="tagline" placeholder="Contoh: Catat arus kas harian keluarga & UMKM dalam 3 detik" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-3">
+              <label for="packageName" class="block text-xs font-semibold text-slate-700 mb-1.5">Package Name</label>
+              <input type="text" id="packageName" placeholder="id.namadomain.app" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="versionName" class="block text-xs font-semibold text-slate-700 mb-1.5">Version Name</label>
+              <input type="text" id="versionName" placeholder="1.0.0" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            </div>
+            <div>
+              <label for="versionCode" class="block text-xs font-semibold text-slate-700 mb-1.5">Version Code</label>
+              <input type="number" id="versionCode" min="1" step="1" placeholder="1" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="category" class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori Aplikasi</label>
+            <select id="category" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+              <option value="Keuangan">Keuangan</option>
+              <option value="E-Commerce">E-Commerce</option>
+              <option value="Berita / RSS">Berita / RSS</option>
+              <option value="Edukasi & Pembelajaran">Edukasi &amp; Pembelajaran</option>
+              <option value="Utilitas & Produktivitas">Utilitas &amp; Produktivitas</option>
+              <option value="Gaya Hidup, Kesehatan & Ibadah">Gaya Hidup, Kesehatan &amp; Ibadah</option>
+              <option value="Komunitas & Sosial">Komunitas &amp; Sosial</option>
+              <option value="Media, Hiburan & Streaming">Media, Hiburan &amp; Streaming</option>
+              <option value="Perjalanan, Peta & Direktori Lokal">Perjalanan, Peta &amp; Direktori Lokal</option>
+              <option value="Game Kasual & Kuis">Game Kasual &amp; Kuis</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Target Pengguna <span class="font-normal text-slate-400">(multi-pilih)</span></label>
+            <div id="gridTargetUsers" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <div>
+            <label for="problem" class="block text-xs font-semibold text-slate-700 mb-1.5">Masalah yang Diselesaikan</label>
+            <textarea id="problem" rows="3" placeholder="Jelaskan masalah utama yang dialami calon pengguna..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+          </div>
+
+          <div>
+            <label for="solution" class="block text-xs font-semibold text-slate-700 mb-1.5">Solusi yang Ditawarkan</label>
+            <textarea id="solution" rows="3" placeholder="Bagaimana aplikasi Android ini menyelesaikan masalah tersebut?" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+          </div>
+
+          <div>
+            <label for="kpi" class="block text-xs font-semibold text-slate-700 mb-1.5">Target KPI / Metrik Keberhasilan</label>
+            <textarea id="kpi" rows="2" placeholder="Contoh: 1.000 unduhan di 3 bulan pertama, rating >= 4.5, retensi D30 >= 25%" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+          </div>
+        </div>
+
+        <!-- STEP 2: Fitur & Scope -->
+        <div id="step-2" class="step-pane hidden space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-900">2. Fitur &amp; Scope</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Pilih fitur MVP, Deep Link &amp; Notifikasi, fitur kustom, daftar layar, serta batasan Out-of-Scope.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Autentikasi Pengguna</label>
+            <div id="gridAuthOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Fitur Inti Umum</label>
+            <div id="gridCoreFeatures" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Deep Link & Notification Behavior -->
+          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5 space-y-3">
+            <div>
+              <h3 class="text-xs font-bold text-indigo-900 uppercase tracking-wide">Deep Link &amp; Notifikasi (FCM)</h3>
+              <p class="text-[11px] text-indigo-800/80">Tentukan perilaku aplikasi saat pengguna mengetuk tautan atau notifikasi.</p>
+            </div>
+            <div id="gridDeepLinkOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div>
+              <label for="notificationBehavior" class="block text-[11px] font-semibold text-slate-700 mb-1">Perilaku Klik Notifikasi</label>
+              <input type="text" id="notificationBehavior" placeholder="Contoh: Klik notifikasi membuka halaman detail / Home" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <!-- Custom Features Builder -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Fitur Kustom &amp; User Stories</h3>
+              <span id="customFeatureCount" class="text-[11px] font-semibold text-slate-500">0 item</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="cfName" placeholder="Nama fitur..." class="sm:col-span-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <select id="cfPriority" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="P0">P0 (Wajib)</option>
+                <option value="P1">P1 (Penting)</option>
+                <option value="P2">P2 (Opsional)</option>
+              </select>
+            </div>
+            <input type="text" id="cfStory" placeholder="Sebagai pengguna, saya ingin ... agar ..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" id="btnAddFeature" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 text-xs font-semibold transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+              Tambah Fitur
+            </button>
+            <div id="customFeatureList" class="space-y-2 pt-1"></div>
+          </div>
+
+          <!-- Navigation & Screens -->
+          <div class="space-y-3">
+            <div>
+              <label for="navigationType" class="block text-xs font-semibold text-slate-700 mb-1.5">Pola Navigasi Utama</label>
+              <select id="navigationType" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                <option value="Bottom Navigation Bar">Bottom Navigation Bar</option>
+                <option value="Navigation Drawer">Navigation Drawer</option>
+                <option value="Single Screen + Stack">Single Screen + Stack</option>
+                <option value="Top Tabs + Stack">Top Tabs + Stack</option>
+              </select>
+            </div>
+            <div>
+              <label for="screenList" class="block text-xs font-semibold text-slate-700 mb-1.5">Daftar Layar Utama <span class="font-normal text-slate-400">(pisahkan dengan koma)</span></label>
+              <textarea id="screenList" rows="2" placeholder="Splash Screen, Onboarding, Home, Riwayat, Detail, Pengaturan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+            </div>
+          </div>
+
+          <!-- Out-of-Scope -->
+          <div class="pt-2 border-t border-slate-200 space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-0.5">Out-of-Scope v1.0 (Tidak Dibuat Sekarang)</label>
+              <p class="text-[11px] text-slate-500 mb-2">Mencegah fitur melebar (scope creep) saat dikerjakan developer atau AI.</p>
+              <div id="gridOutOfScope" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+            <div>
+              <label for="outOfScopeCustom" class="block text-xs font-semibold text-slate-700 mb-1.5">Out-of-Scope Kustom <span class="font-normal text-slate-400">(1 item per baris)</span></label>
+              <textarea id="outOfScopeCustom" rows="2" placeholder="Contoh:&#10;Belum mendukung sinkronisasi ke Wear OS&#10;Belum ada fitur export Excel (.xlsx)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Teknis, Arsitektur & UI States -->
+        <div id="step-3" class="step-pane hidden space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-900">3. Teknis, Arsitektur &amp; UI States</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Stack Android, orientasi layar, backup data lokal, izin sistem, panduan UI/UX, dan UI States.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Tech Stack</label>
+            <div id="gridTechStack" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="architecture" class="block text-xs font-semibold text-slate-700 mb-1.5">Arsitektur</label>
+              <select id="architecture" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="MVVM">MVVM</option>
+                <option value="Clean Architecture">Clean Architecture</option>
+                <option value="MVP">MVP</option>
+                <option value="MVC">MVC</option>
+              </select>
+            </div>
+            <div>
+              <label for="screenOrientation" class="block text-xs font-semibold text-slate-700 mb-1.5">Orientasi Layar &amp; Responsivitas</label>
+              <select id="screenOrientation" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Portrait Only (Terkunci Vertikal)">Portrait Only (Terkunci Vertikal)</option>
+                <option value="Auto-Rotate (Portrait & Landscape)">Auto-Rotate (Portrait &amp; Landscape)</option>
+                <option value="Mendukung Tablet & Foldable">Mendukung Tablet &amp; Foldable</option>
+              </select>
+            </div>
+            <div>
+              <label for="minSdk" class="block text-xs font-semibold text-slate-700 mb-1.5">Minimum SDK</label>
+              <select id="minSdk" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="API 24 (Android 7.0)">API 24 (Android 7.0)</option>
+                <option value="API 26 (Android 8.0)">API 26 (Android 8.0)</option>
+                <option value="API 28 (Android 9.0)">API 28 (Android 9.0)</option>
+              </select>
+            </div>
+            <div>
+              <label for="targetSdk" class="block text-xs font-semibold text-slate-700 mb-1.5">Target SDK</label>
+              <select id="targetSdk" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="API 34 (Android 14)">API 34 (Android 14)</option>
+                <option value="API 35 (Android 15)">API 35 (Android 15)</option>
+                <option value="API 36 (Android 16)">API 36 (Android 16)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Database / Backend</label>
+            <div id="gridDatabases" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Backup & Export Data Lokal -->
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3.5 space-y-2">
+            <div>
+              <h3 class="text-xs font-bold text-emerald-900 uppercase tracking-wide">Backup &amp; Export Data Lokal (Offline-First)</h3>
+              <p class="text-[11px] text-emerald-800/80">Amankan data pengguna jika ganti HP pada aplikasi lokal/offline.</p>
+            </div>
+            <div id="gridBackupOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Integrasi Pihak Ketiga</label>
+            <div id="gridIntegrations" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Izin Android (Permissions)</label>
+            <div id="gridPermissions" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div>
+            <label for="dataSchema" class="block text-xs font-semibold text-slate-700 mb-1.5">Skema Data / Entitas Utama</label>
+            <textarea id="dataSchema" rows="3" placeholder="Transaksi: id, nominal, kategori_id, tipe, tanggal&#10;Kategori: id, nama, warna_hex" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <div>
+            <label for="uiDesignGuide" class="block text-xs font-semibold text-slate-700 mb-1.5">Panduan UI/UX &amp; Palet Warna</label>
+            <input type="text" id="uiDesignGuide" placeholder="Contoh: Material Design 3, Primer Indigo #4F46E5, Tipografi Inter/Roboto, Sudut membulat 12dp" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <!-- UI States -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-3">
+            <div>
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">UI States Wajib</h3>
+              <p class="text-[11px] text-slate-500">Pastikan setiap layar menangani kondisi non-ideal dengan rapi.</p>
+            </div>
+            <div class="space-y-2.5">
+              <div class="bg-white rounded-xl border border-slate-200 p-2.5 space-y-1.5">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                  <input type="checkbox" id="uiStateLoadingEnabled" class="w-4 h-4 accent-indigo-600 rounded" />
+                  <span>Loading State</span>
+                </label>
+                <input type="text" id="uiStateLoadingDesc" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-200 p-2.5 space-y-1.5">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                  <input type="checkbox" id="uiStateEmptyEnabled" class="w-4 h-4 accent-indigo-600 rounded" />
+                  <span>Empty State</span>
+                </label>
+                <input type="text" id="uiStateEmptyDesc" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-200 p-2.5 space-y-1.5">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                  <input type="checkbox" id="uiStateErrorEnabled" class="w-4 h-4 accent-indigo-600 rounded" />
+                  <span>Error State</span>
+                </label>
+                <input type="text" id="uiStateErrorDesc" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-200 p-2.5 space-y-1.5">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                  <input type="checkbox" id="uiStateOfflineEnabled" class="w-4 h-4 accent-indigo-600 rounded" />
+                  <span>Offline State</span>
+                </label>
+                <input type="text" id="uiStateOfflineDesc" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: Monetisasi, Legal & Keamanan -->
+        <div id="step-4" class="step-pane hidden space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-900">4. Monetisasi, Legal &amp; Keamanan</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Model bisnis, aturan AdMob, keamanan API/penyimpanan lokal, serta kepatuhan Play Store.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Model Bisnis / Monetisasi</label>
+            <div id="gridMonetization" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- AdMob Compliance Box -->
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-3">
+            <div>
+              <h3 class="text-xs font-bold text-amber-900 uppercase tracking-wide">Aturan &amp; Kepatuhan AdMob</h3>
+              <p class="text-[11px] text-amber-800/80">Cegah limit iklan (invalid traffic) &amp; penolakan review Google Play.</p>
+            </div>
+            <div id="gridAdmobRules" class="grid grid-cols-1 gap-2"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <div>
+                <label for="admobAppId" class="block text-[11px] font-semibold text-slate-700 mb-1">AdMob App ID <span class="font-normal text-slate-400">(opsional)</span></label>
+                <input type="text" id="admobAppId" placeholder="ca-app-pub-xxx~yyy" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="admobUnitId" class="block text-[11px] font-semibold text-slate-700 mb-1">AdMob Ad Unit ID <span class="font-normal text-slate-400">(opsional)</span></label>
+                <input type="text" id="admobUnitId" placeholder="ca-app-pub-xxx/zzz" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Security Checklist Box -->
+          <div class="rounded-2xl border border-sky-200 bg-sky-50/60 p-3.5 space-y-2.5">
+            <div>
+              <h3 class="text-xs font-bold text-sky-900 uppercase tracking-wide">Checklist Keamanan API &amp; Penyimpanan Lokal</h3>
+              <p class="text-[11px] text-sky-800/80">Mencegah API key bocor dan memastikan penyimpanan token aman.</p>
+            </div>
+            <div id="gridSecurityChecklist" class="grid grid-cols-1 gap-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="privacyUrl" class="block text-xs font-semibold text-slate-700 mb-1.5">URL Privacy Policy</label>
+              <input type="url" id="privacyUrl" placeholder="https://domain.id/privacy" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="termsUrl" class="block text-xs font-semibold text-slate-700 mb-1.5">URL Terms of Use</label>
+              <input type="url" id="termsUrl" placeholder="https://domain.id/terms" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="supportEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Support Email</label>
+            <input type="email" id="supportEmail" placeholder="support@domain.id" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="dataSafety" class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan Data Safety Play Store</label>
+            <select id="dataSafety" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="100% Offline / Tidak mengumpulkan data pengguna">100% Offline / Tidak mengumpulkan data pengguna</option>
+              <option value="Mengumpulkan data minimal untuk analitik & iklan (AdMob/Firebase)">Mengumpulkan data minimal untuk analitik &amp; iklan (AdMob/Firebase)</option>
+              <option value="Mengumpulkan data akun, profil, atau transaksi pengguna">Mengumpulkan data akun, profil, atau transaksi pengguna</option>
+            </select>
+          </div>
+
+          <!-- Delete Account Toggle -->
+          <label for="deleteAccountToggle" class="flex items-center justify-between gap-4 p-3.5 rounded-2xl border border-slate-200 bg-slate-50 cursor-pointer">
+            <div>
+              <div class="text-xs font-bold text-slate-900">Fitur Hapus Akun (In-App &amp; Web)</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Wajib diaktifkan sesuai kebijakan Google Play jika aplikasi memiliki sistem login/akun.</div>
+            </div>
+            <div class="relative shrink-0">
+              <input type="checkbox" id="deleteAccountToggle" class="sr-only" />
+              <div class="toggle-track w-11 h-6 bg-slate-300 rounded-full relative">
+                <div class="toggle-thumb w-4 h-4 bg-white rounded-full shadow absolute top-1 left-1"></div>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- STEP 5: Distribusi, Build & QA Rilis -->
+        <div id="step-5" class="step-pane hidden space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-900">5. Distribusi, Build &amp; QA Rilis</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Kanal distribusi, R8/ProGuard &amp; signing rilis, target performa, QA checklist, dan timeline.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Target Store / Kanal Rilis</label>
+            <div id="gridStores" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- R8 / ProGuard & Signing -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+            <div>
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">R8 / ProGuard &amp; Signing Rilis</h3>
+              <p class="text-[11px] text-slate-500">Pastikan build release .AAB/.APK ramping, aman, dan tidak crash.</p>
+            </div>
+            <div id="gridReleaseBuildOptions" class="grid grid-cols-1 gap-2"></div>
+            <div>
+              <label for="proguardNote" class="block text-[11px] font-semibold text-slate-700 mb-1">Catatan Signing / Keystore <span class="font-normal text-slate-400">(opsional)</span></label>
+              <input type="text" id="proguardNote" placeholder="Contoh: Simpan upload keystore di luar repo git, gunakan Gradle signingConfigs" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Target Performa &amp; Kualitas</label>
+            <div id="gridPerformance" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- QA Acceptance Checklist -->
+          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5 space-y-2.5">
+            <div>
+              <h3 class="text-xs font-bold text-indigo-900 uppercase tracking-wide">Kriteria Pengujian Dasar (QA Acceptance Checklist)</h3>
+              <p class="text-[11px] text-indigo-800/80">Daftar uji wajib sebelum rilis ke pengguna.</p>
+            </div>
+            <div id="gridQaChecklist" class="grid grid-cols-1 gap-2"></div>
+          </div>
+
+          <div>
+            <label for="milestones" class="block text-xs font-semibold text-slate-700 mb-1.5">Estimasi Milestone / Timeline</label>
+            <textarea id="milestones" rows="5" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wizard Footer Navigation -->
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50/70 rounded-b-2xl flex items-center justify-between gap-2">
+        <button type="button" id="btnPrev" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-100 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+          Sebelumnya
+        </button>
+        <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          <span>Tersimpan otomatis</span>
+        </div>
+        <button type="button" id="btnNext" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition cursor-pointer">
+          Selanjutnya
+        </button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: LIVE PREVIEW -->
+    <section id="panelPreview" class="hidden lg:flex lg:col-span-7 xl:col-span-7 flex-col bg-white rounded-2xl border border-slate-200 shadow-sm lg:h-full lg:overflow-hidden">
+      <!-- Preview Toolbar -->
+      <div class="no-print px-4 py-3 border-b border-slate-200 bg-slate-50/70 rounded-t-2xl flex flex-wrap items-center justify-between gap-2">
+        <!-- Output Tabs -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/80 border border-slate-200 gap-1" role="tablist">
+          <button type="button" id="tabPrd" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            Preview PRD
+          </button>
+          <button type="button" id="tabPrompt" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            Prompt AI
+          </button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" id="btnCopy" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span id="btnCopyLabel">Copy Markdown</span>
+          </button>
+          <button type="button" id="btnDownload" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Download .md
+          </button>
+          <button type="button" id="btnPrint" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Cetak / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Preview Body -->
+      <div id="previewScrollArea" class="flex-1 overflow-y-auto bg-slate-100/70 p-4 sm:p-6">
+        <article id="prdDocumentCard" class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8"></article>
+      </div>
+    </section>
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 opacity-0 translate-y-3 pointer-events-none flex items-center gap-2 rounded-xl bg-slate-900 text-white px-4 py-2.5 text-xs sm:text-sm font-medium shadow-lg">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span id="toastMessage">Berhasil!</span>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================
+         1. OPTIONS CATALOG
+         ========================================= */
+      var STORAGE_KEY = "android_prd_generator_v2_4";
+
+      var DEFAULT_MILESTONES = [
+        "Minggu 1-2: Finalisasi PRD & Desain UI/UX (Figma)",
+        "Minggu 3-6: Pengembangan Fitur MVP & Integrasi",
+        "Minggu 7: Pengujian Internal (QA & Bug Fixing)",
+        "Minggu 8: Closed Testing & Rilis ke Store"
+      ].join("\n");
+
+      var OPTIONS = {
+        targetUsers: ["Umum", "UMKM", "Keluarga", "Pelajar/Mahasiswa", "Profesional"],
+        authOptions: [
+          "Email & Password",
+          "Google Sign-In",
+          "Login No. HP / OTP",
+          "Mode Tamu (Offline tanpa login)"
+        ],
+        coreFeatures: [
+          "Dashboard / Statistik",
+          "Pencarian & Filter",
+          "Upload Gambar / File",
+          "RSS Feed / Berita",
+          "In-App WebView",
+          "Dark Mode",
+          "Multi-bahasa",
+          "Export CSV / PDF",
+          "Mode Offline / Caching",
+          "Lapor / Blokir Konten (UGC)"
+        ],
+        deepLinkOptions: [
+          "Deep Link / App Links",
+          "Push Notification (FCM)"
+        ],
+        outOfScopeOptions: [
+          "Versi iOS & Web Dashboard",
+          "Sinkronisasi Cloud Multi-Perangkat",
+          "Payment Gateway Otomatis",
+          "Login Sosial Media selain Google",
+          "Widget Home Screen"
+        ],
+        techStack: [
+          "Kotlin Native + Jetpack Compose",
+          "Java Native",
+          "Flutter",
+          "React Native",
+          "WebView Wrapper"
+        ],
+        databases: [
+          "Lokal SQLite / Room",
+          "DataStore / SharedPreferences",
+          "Firebase Firestore",
+          "REST API Kustom",
+          "Supabase"
+        ],
+        backupOptions: [
+          "Export / Import Backup Lokal (JSON / CSV)",
+          "Android Auto Backup"
+        ],
+        integrations: [
+          "Firebase Analytics",
+          "Firebase Crashlytics",
+          "Google Maps",
+          "Payment Gateway (Midtrans/Xendit)"
+        ],
+        permissions: [
+          "INTERNET",
+          "POST_NOTIFICATIONS",
+          "CAMERA",
+          "ACCESS_FINE_LOCATION",
+          "READ_MEDIA_IMAGES",
+          "RECORD_AUDIO"
+        ],
+        monetization: [
+          "Gratis Tanpa Iklan",
+          "AdMob Banner",
+          "AdMob Interstitial",
+          "AdMob Native Advanced",
+          "Langganan (Subscription)",
+          "In-App Purchase",
+          "Freemium"
+        ],
+        admobRules: [
+          "Gunakan Test Ad Unit ID resmi Google selama development/testing",
+          "Beri jarak aman antara iklan dan tombol navigasi utama",
+          "Sediakan file app-ads.txt di root domain website developer",
+          "Integrasikan Google UMP SDK untuk persetujuan privasi (EEA/UK)"
+        ],
+        securityChecklist: [
+          "Wajib HTTPS (nonaktifkan cleartextTraffic)",
+          "Simpan token/kunci sensitif di EncryptedSharedPreferences / BuildConfig (tanpa hardcoded API key)",
+          "Nonaktifkan Logcat data sensitif pada build release"
+        ],
+        stores: [
+          "Google Play Store",
+          "Sideload APK",
+          "Amazon Appstore",
+          "Samsung Galaxy Store"
+        ],
+        releaseBuildOptions: [
+          "Aktifkan R8 / ProGuard (Shrink & Obfuscate)",
+          "Aturan keep ProGuard untuk library (AdMob, Firebase, Retrofit, Gson)"
+        ],
+        performance: [
+          "Cold Start < 2.5 detik",
+          "Ukuran APK/AAB < 30 MB",
+          "Crash-free rate >= 99.5%",
+          "Offline-friendly error handling"
+        ],
+        qaChecklist: [
+          "Uji instalasi di HP RAM kecil / Android minSdk",
+          "Uji minimize & rotasi layar (state tidak hilang)",
+          "Uji mode pesawat / offline",
+          "Uji iklan menggunakan Test Ad Unit ID"
+        ]
+      };
+
+      /* =========================================
+         2. BASE STATE & 10 TEMPLATE PRESETS
+         ========================================= */
+      var BASE_STATE = {
+        selectedPreset: "",
+        targetAi: "chatgpt",
+        appName: "",
+        tagline: "",
+        packageName: "id.namadomain.app",
+        versionName: "1.0.0",
+        versionCode: "1",
+        category: "Keuangan",
+        targetUsers: ["Umum"],
+        problem: "",
+        solution: "",
+        kpi: "1.000 unduhan dalam 3 bulan pertama, rating >= 4.5, retensi D30 >= 25%",
+        authOptions: ["Mode Tamu (Offline tanpa login)"],
+        coreFeatures: ["Dashboard / Statistik", "Dark Mode"],
+        deepLinkOptions: ["Push Notification (FCM)"],
+        notificationBehavior: "Klik notifikasi membuka halaman detail / Home",
+        customFeatures: [],
+        navigationType: "Bottom Navigation Bar",
+        screenList: "Splash Screen, Home, Detail, Pengaturan",
+        outOfScope: ["Versi iOS & Web Dashboard", "Sinkronisasi Cloud Multi-Perangkat"],
+        outOfScopeCustom: "",
+        techStack: "Kotlin Native + Jetpack Compose",
+        architecture: "MVVM",
+        screenOrientation: "Portrait Only (Terkunci Vertikal)",
+        minSdk: "API 26 (Android 8.0)",
+        targetSdk: "API 35 (Android 15)",
+        databases: ["Lokal SQLite / Room"],
+        backupOptions: ["Export / Import Backup Lokal (JSON / CSV)", "Android Auto Backup"],
+        integrations: ["Firebase Analytics", "Firebase Crashlytics"],
+        permissions: ["INTERNET"],
+        dataSchema: "",
+        uiDesignGuide: "Material Design 3, Primer Indigo #4F46E5, Tipografi Inter/Roboto, sudut membulat 12dp",
+        uiStateLoadingEnabled: true,
+        uiStateLoadingDesc: "Tampilkan shimmer / CircularProgressIndicator saat memuat data.",
+        uiStateEmptyEnabled: true,
+        uiStateEmptyDesc: "Tampilkan ilustrasi ramah saat data kosong + tombol aksi utama.",
+        uiStateErrorEnabled: true,
+        uiStateErrorDesc: "Tampilkan pesan error yang jelas + tombol 'Coba Lagi'.",
+        uiStateOfflineEnabled: true,
+        uiStateOfflineDesc: "Tampilkan cache lokal atau banner 'Anda sedang offline'.",
+        monetization: ["Gratis Tanpa Iklan"],
+        admobRules: OPTIONS.admobRules.slice(),
+        admobAppId: "",
+        admobUnitId: "",
+        securityChecklist: OPTIONS.securityChecklist.slice(),
+        privacyUrl: "",
+        termsUrl: "",
+        supportEmail: "",
+        dataSafety: "Mengumpulkan data minimal untuk analitik & iklan (AdMob/Firebase)",
+        deleteAccountFeature: false,
+        stores: ["Google Play Store"],
+        releaseBuildOptions: OPTIONS.releaseBuildOptions.slice(),
+        proguardNote: "Simpan upload keystore di luar repo git dan konfigurasi signingConfigs melalui local.properties.",
+        performance: OPTIONS.performance.slice(),
+        qaChecklist: OPTIONS.qaChecklist.slice(),
+        milestones: DEFAULT_MILESTONES
+      };
+
+      var PRESETS = {
+        keuangan: {
+          selectedPreset: "keuangan",
+          appName: "CatatKas Keluarga",
+          tagline: "Catat arus kas harian keluarga & UMKM dalam 3 ketukan",
+          packageName: "id.catatkas.keluarga",
+          versionName: "1.0.0",
+          versionCode: "1",
+          category: "Keuangan",
+          targetUsers: ["Umum", "UMKM", "Keluarga"],
+          problem: "Banyak keluarga dan UMKM kesulitan mencatat arus kas harian karena catatan masih tersebar di buku manual atau chat.",
+          solution: "Aplikasi pencatat keuangan Android yang ringan, mendukung mode offline tanpa wajib login, lengkap dengan grafik kategori dan ekspor laporan.",
+          kpi: "2.000 pengguna aktif bulanan dalam 3 bulan, rating Play Store >= 4.5, retensi D30 >= 30%",
+          authOptions: ["Mode Tamu (Offline tanpa login)", "Google Sign-In"],
+          coreFeatures: ["Dashboard / Statistik", "Pencarian & Filter", "Dark Mode", "Export CSV / PDF", "Mode Offline / Caching"],
+          deepLinkOptions: ["Push Notification (FCM)"],
+          notificationBehavior: "Klik pengingat harian langsung membuka form Tambah Transaksi",
+          customFeatures: [
+            { name: "Catat Transaksi Cepat", priority: "P0", story: "Sebagai pengguna, saya ingin mencatat pemasukan/pengeluaran dalam 3 ketukan agar arus kas tidak terlewat." },
+            { name: "Laporan Bulanan PDF", priority: "P1", story: "Sebagai pengguna, saya ingin mengunduh rekap bulanan PDF untuk evaluasi anggaran." }
+          ],
+          navigationType: "Bottom Navigation Bar",
+          screenList: "Splash Screen, Onboarding, Home Ringkasan, Tambah Transaksi, Riwayat, Statistik, Pengaturan",
+          outOfScope: ["Versi iOS & Web Dashboard", "Sinkronisasi Cloud Multi-Perangkat", "Payment Gateway Otomatis", "Login Sosial Media selain Google"],
+          outOfScopeCustom: "Belum mendukung scan struk OCR/AI di v1.0",
+          techStack: "Kotlin Native + Jetpack Compose",
+          architecture: "MVVM",
+          screenOrientation: "Portrait Only (Terkunci Vertikal)",
+          minSdk: "API 26 (Android 8.0)",
+          targetSdk: "API 35 (Android 15)",
+          databases: ["Lokal SQLite / Room", "DataStore / SharedPreferences"],
+          backupOptions: ["Export / Import Backup Lokal (JSON / CSV)", "Android Auto Backup"],
+          integrations: ["Firebase Analytics", "Firebase Crashlytics"],
+          permissions: ["INTERNET", "POST_NOTIFICATIONS"],
+          dataSchema: "Transaksi: id, nominal, kategori_id, tipe (IN/OUT), catatan, tanggal\nKategori: id, nama, tipe, warna_hex",
+          monetization: ["AdMob Banner", "AdMob Interstitial", "Freemium"],
+          privacyUrl: "https://catatkas.id/privacy-policy",
+          termsUrl: "https://catatkas.id/terms",
+          supportEmail: "support@catatkas.id",
+          dataSafety: "Mengumpulkan data minimal untuk analitik & iklan (AdMob/Firebase)",
+          deleteAccountFeature: false,
+          stores: ["Google Play Store"]
+        },
+        ecommerce: {
+          selectedPreset: "ecommerce",
+          appName: "TokoLokal Express",
+          tagline: "Belanja produk UMKM terdekat cepat & transparan",
+          packageName: "id.tokolokal.express",
+          versionName: "1.0.0",
+          versionCode: "1",
+          category: "E-Commerce",
+          targetUsers: ["Umum", "UMKM", "Profesional"],
+          problem: "Pembeli lokal kesulitan mencari produk UMKM terdekat dengan proses checkout yang cepat dan transparan.",
+          solution: "Aplikasi toko online Android dengan katalog terfilter, keranjang belanja, pelacakan pesanan, dan pembayaran otomatis.",
+          kpi: "500 transaksi pertama di 2 bulan, conversion rate checkout >= 12%, crash-free >= 99.5%",
+          authOptions: ["Email & Password", "Google Sign-In", "Login No. HP / OTP"],
+          coreFeatures: ["Dashboard / Statistik", "Pencarian & Filter", "Upload Gambar / File", "Dark Mode"],
+          deepLinkOptions: ["Deep Link / App Links", "Push Notification (FCM)"],
+          notificationBehavior: "Klik notifikasi status pesanan membuka halaman Detail Pesanan",
+          customFeatures: [
+            { name: "Keranjang & Checkout", priority: "P0", story: "Sebagai pembeli, saya ingin menambah produk ke keranjang dan membayar online agar transaksi cepat selesai." },
+            { name: "Lacak Status Pesanan", priority: "P1", story: "Sebagai pembeli, saya ingin memantau status pengiriman secara real-time." }
+          ],
+          navigationType: "Bottom Navigation Bar",
+          screenList: "Splash Screen, Login/Register, Katalog Home, Pencarian, Detail Produk, Keranjang, Checkout, Pesanan Saya, Profil",
+          outOfScope: ["Versi iOS & Web Dashboard", "Login Sosial Media selain Google"],
+          outOfScopeCustom: "Belum mendukung fitur live shopping di v1.0",
+          techStack: "Flutter",
+          architecture: "Clean Architecture",
+          screenOrientation: "Portrait Only (Terkunci Vertikal)",
+          minSdk: "API 26 (Android 8.0)",
+          targetSdk: "API 35 (Android 15)",
+          databases: ["REST API Kustom", "DataStore / SharedPreferences"],
+          backupOptions: [],
+          integrations: ["Firebase Analytics", "Firebase Crashlytics", "Google Maps", "Payment Gateway (Midtrans/Xendit)"],
+          permissions: ["INTERNET", "POST_NOTIFICATIONS", "CAMERA", "ACCESS_FINE_LOCATION", "READ_MEDIA_IMAGES"],
+          dataSchema: "User: id, nama, email, no_hp, alamat\nProduk: id, nama, harga, stok, foto_url\nOrder: id, user_id, total, status, created_at",
+          monetization: ["Gratis Tanpa Iklan"],
+          privacyUrl: "https://tokolokal.id/privacy",
+          termsUrl: "https://tokolokal.id/terms",
+          supportEmail: "halo@tokolokal.id",
+          dataSafety: "Mengumpulkan data akun, profil, atau transaksi pengguna",
+          deleteAccountFeature: true,
+          stores: ["Google Play Store"]
+        },
+        berita: {
+          selectedPreset: "berita",
+          appName: "KabarCepat Reader",
+          tagline: "Pantau berita RSS pilihan dari satu aplikasi ringan",
+          packageName: "id.kabarcepat.reader",
+          versionName: "1.0.0",
+          versionCode: "1",
+          category: "Berita / RSS",
+          targetUsers: ["Umum", "Pelajar/Mahasiswa", "Profesional"],
+          problem: "Pembaca ingin memantau berita dari berbagai sumber tepercaya tanpa membuka banyak tab browser.",
+          solution: "Aplikasi pembaca berita RSS Feed ringan dengan In-App WebView, bookmark offline, notifikasi breaking news, dan mode gelap.",
+          kpi: "3.000 pembaca aktif, rata-rata durasi sesi >= 4 menit, rating >= 4.4",
+          authOptions: ["Mode Tamu (Offline tanpa login)"],
+          coreFeatures: ["RSS Feed / Berita", "In-App WebView", "Pencarian & Filter", "Dark Mode", "Mode Offline / Caching"],
+          deepLinkOptions: ["Deep Link / App Links", "Push Notification (FCM)"],
+          notificationBehavior: "Klik notifikasi breaking news membuka Detail Artikel (WebView)",
+          customFeatures: [
+            { name: "Bookmark Artikel", priority: "P1", story: "Sebagai pembaca, saya ingin menyimpan artikel favorit untuk dibaca ulang." }
+          ],
+          navigationType: "Navigation Drawer",
+          screenList: "Splash Screen, Home Feed, Kategori, Detail Artikel (WebView), Bookmark, Pengaturan",
+          outOfScope: ["Versi iOS & Web Dashboard", "Sinkronisasi Cloud Multi-Perangkat", "Payment Gateway Otomatis"],
+          outOfScopeCustom: "Belum mendukung kolom komentar pembaca di v1.0",
+          techStack: "Kotlin Native + Jetpack Compose",
+          architecture: "MVVM",
+          screenOrientation: "Portrait Only (Terkunci Vertikal)",
+          minSdk: "API 24 (Android 7.0)",
+          targetSdk: "API 35 (Android 15)",
+          databases: ["Lokal SQLite / Room", "DataStore / SharedPreferences"],
+          backupOptions: ["Export / Import Backup Lokal (JSON / CSV)"],
+          integrations: ["Firebase Analytics", "Firebase Crashlytics"],
+          permissions: ["INTERNET", "POST_NOTIFICATIONS"],
+          dataSchema: "Artikel: id, judul, sumber, url, gambar_url, kategori, published_at, is_bookmarked\nSumberRSS: id, nama, feed_url, aktif",
+          monetization: ["AdMob Banner", "AdMob Native Advanced"],
+          privacyUrl: "https://kabarcepat.id/privacy",
+          termsUrl: "https://kabarcepat.id/terms",
+          supportEmail: "redaksi@kabarcepat.id",
+          dataSafety: "Mengumpulkan data minimal untuk analitik & iklan (AdMob/Firebase)",
+          deleteAccountFeature: false,
+          stores: ["Google Play Store", "Amazon Appstore"]
+        },
+        edukasi: {
+          selectedPreset: "edukasi",
+          appName: "PintarBelajar Offline",
+          tagline: "Modul & kuis interaktif hemat kuota di mana saja",
+          packageName: "id.pintarbelajar.app",
+          versionName: "1.0.0",
+          versionCode: "1",
+          category: "Edukasi & Pembelajaran",
+          targetUsers: ["Pelajar/Mahasiswa", "Umum"],
+          problem: "Pelajar membutuhkan modul pembelajaran terstruktur yang hemat kuota dan bisa dipelajari saat tidak ada sinyal.",
+          solution: "Aplikasi edukasi Android offline-first dengan modul terstruktur, kuis interaktif, dan pelacakan progres belajar.",
+          kpi: "60% pengguna menyelesaikan minimal 1 modul & kuis pada minggu pertama",
+          authOptions: ["Mode Tamu (Offline tanpa login)", "Google Sign-In"],
+          coreFeatures: ["Dashboard / Statistik", "Pencarian & Filter", "Dark Mode", "Mode Offline / Caching"],
+          deepLinkOptions: ["Push Notification (FCM)"],
+          notificationBehavior: "Klik pengingat belajar membuka modul terakhir yang belum selesai",
+          customFeatures: [
+            { name: "Kuis Interaktif & Nilai", priority: "P0", story: "Sebagai pelajar, saya ingin mengerjakan kuis setelah membaca modul untuk mengukur pemahaman." },
+            { name: "Unduh Modul Offline", priority: "P1", story: "Sebagai pelajar, saya ingin menyimpan materi secara lokal agar bisa belajar tanpa internet." }
+          ],
+          navigationType: "Bottom Navigation Bar",
+          screenList: "Splash Screen, Onboarding, Home Modul, Baca Materi, Kuis, Hasil Kuis, Progres Belajar, Pengaturan",
+          outOfScope: ["Versi iOS & Web Dashboard", "Payment Gateway Otomatis", "Login Sosial Media selain Google"],
+          outOfScopeCustom: "Belum termasuk kelas video live streaming di v1.0",
+          techStack: "Kotlin Native + Jetpack Compose",
+          architecture: "MVVM",
+          screenOrientation: "Portrait Only (Terkunci Vertikal)",
+          minSdk: "API 26 (Android 8.0)",
+          targetSdk: "API 35 (Android 15)",
+          databases: ["Lokal SQLite / Room", "Firebase Firestore"],
+          backupOptions: ["Android Auto Backup"],
+          integrations: ["Firebase Analytics", "Firebase Crashlytics"],
+          permissions: ["INTERNET", "POST_NOTIFICATIONS"],
+          dataSchema: "Course: id, judul, kategori, total_modul\nModule: id, course_id, judul, konten, is_downloaded\nQuizAttempt: id, module_id, skor, tanggal",
+          monetization: ["Freemium", "Langganan (Subscription)"],
+          privacyUrl: "https://pintarbelajar.id/privacy",
+          termsUrl: "https://pintarbelajar.id/terms",
+          supportEmail: "halo@pintarbelajar.id",
+          dataSafety: "Mengumpulkan data minimal untuk analitik & iklan (AdMob/Firebase)",
+          deleteAccountFeature: true,
+          stores: ["Google Play Store"]
+        },
+        utilitas: {
+          selectedPreset: "utilitas",
+          appName: "CatatCepat & Reminder",
+          tagline: "Catatan, to-do, dan alarm tugas super ringan",
+          packageName: "id.catatcepat.tasks",
+          versionName: "1.0.0",
+          versionCode: "1",
+          category: "Utilitas & Produktivitas",
+          targetUsers: ["Umum", "Pelajar/Mahasiswa", "Profesional"],
+          problem: "Pengguna sering lupa tugas penting karena aplikasi catatan bawaan kurang praktis untuk pengingat cepat.",
+          solution: "Aplikasi catatan, to-do list, dan pengingat harian yang super cepat, 100% lokal, tanpa iklan mengganggu.",
+          kpi: "Cold start < 1.5 detik, crash-free >= 99.8%, rating >= 4.6",
+          authOptions: ["Mode Tamu (Offline tanpa login)"],
+          coreFeatures: ["Pencarian & Filter", "Dark Mode", "Export CSV / PDF", "Mode Offline / Caching"],
+          deepLinkOptions: ["Push Notification (FCM)"],
+          notificationBehavior: "Klik notifikasi alarm membuka detail tugas terkait",
+          customFeatures: [
+            { name: "Pengingat Alarm Tugas", priority: "P0", story: "Sebagai pengguna, saya ingin mendapat notifikasi pada jam tertentu agar tenggat tidak terlewat." }
+          ],
+          navigationType: "Single Screen + Stack",
+          screenList: "Splash Screen, Home To-Do & Catatan, Form Tambah/Edit Tugas, Pengaturan Pengingat, Backup Lokal",
+          outOfScope: ["Versi iOS & Web Dashboard", "Sinkronisasi Cloud Multi-Perangkat", "Payment Gateway Otomatis"],
+          outOfScopeCustom: "Belum mendukung kolaborasi tim di v1.0",
+          techStack: "Kotlin Native + Jetpack Compose",
+          architecture: "MVVM",
+          screenOrientation: "Portrait Only (Terkunci Vertikal)",
+          minSdk: "API 24 (Android 7.0)",
+          targetSdk: "API 35 (Android 15)",
+          databases: ["Lokal SQLite / Room", "DataStore / SharedPreferences"],
+          backupOptions: ["Export / Import Backup Lokal (JSON / CSV)", "Android Auto Backup"],
+          integrations: ["Firebase Crashlytics"],
+          permissions: ["POST_NOTIFICATIONS"],
+          dataSchema: "Task: id, judul, catatan, deadline_ts, prioritas, is_done",
+          monetization: ["Gratis Tanpa Iklan", "In-App Purchase"],
+          privacyUrl: "https://catatcepat.id/privacy",
+          termsUrl: "https://catatcepat.id/terms",
+          supportEmail: "support@catatcepat.id",
+          dataSafety: "100% Offline / Tidak mengumpulkan data pengguna",
+          deleteAccountFeature: false,
+          stores: ["Google Play Store", "Samsung Galaxy Store"]
+        },
+        gaya_hidup: {
+          selectedPreset: "gaya_hidup",
+          appName: "Rutinitas & Ibadah",
+          tagline: "Pelacak kebiasaan harian & pengingat ibadah tepat waktu",
+          packageName: "id.rutinitas.ibadah",
+          versionName: "1.0.0",
+          versionCode: "1",
+          category: "Gaya Hidup, Kesehatan & Ibadah",
+          targetUsers: ["Umum", "Keluarga", "Profesional"],
+          problem: "Pengguna kesulitan menjaga konsistensi kebiasaan baik, jadwal olahraga ringan, dan waktu ibadah harian.",
+          solution: "Aplikasi pelacak kebiasaan (habit tracker), jadwal & pengingat harian, serta panduan teks/audio offline.",
+          kpi: "Retensi D30 >= 30%, rata-rata streak aktif >= 7 hari",
+          authOptions: ["Mode Tamu (Offline tanpa login)"],
+          coreFeatures: ["Dashboard / Statistik", "Dark Mode", "Mode Offline / Caching"],
+          deepLinkOptions: ["Push Notification (FCM)"],
+          notificationBehavior: "Klik notifikasi pengingat membuka halaman Jadwal Hari Ini",
+          customFeatures: [
+            { name: "Habit Tracker & Streak", priority: "P0", story: "Sebagai pengguna, saya ingin memantau streak harian agar tetap konsisten." },
+            { name: "Pengingat Jadwal Harian", priority: "P0", story: "Sebagai pengguna, saya ingin notifikasi tepat waktu untuk jadwal ibadah dan olahraga." }
+          ],
+          navigationType: "Bottom Navigation Bar",
+          screenList: "Splash Screen, Jadwal Hari Ini, Habit Tracker, Panduan Audio/Teks, Statistik, Pengaturan",
+          outOfScope: ["Versi iOS & Web Dashboard", "Sinkronisasi Cloud Multi-Perangkat", "Payment Gateway Otomatis"],
+          outOfScopeCustom: "Belum terintegrasi dengan smartwatch / Wear OS",
+          techStack: "Kotlin Native + Jetpack Compose",
+          architecture: "MVVM",
+          screenOrientation: "Portrait Only (Terkunci Vertikal)",
+          minSdk: "API 26 (Android 8.0)",
+          targetSdk: "API 35 (Android 15)",
+          databases: ["Lokal SQLite / Room", "DataStore / SharedPreferences"],
+          backupOptions: ["Export / Import Backup Lokal (JSON / CSV)", "Android Auto Backup"],
+          integrations: ["Firebase Analytics", "Firebase Crashlytics"],
+          permissions: ["INTERNET", "POST_NOTIFICATIONS", "ACCESS_FINE_LOCATION", "RECORD_AUDIO"],
+          dataSchema: "Habit: id, nama, target_harian, streak_count, reminder_time\nHabitLog: id, habit_id, tanggal, status",
+          monetization: ["AdMob Banner", "In-App Purchase"],
+          privacyUrl: "https://rutinitas.id/privacy",
+          termsUrl: "https://rutinitas.id/terms",
+          supportEmail: "halo@rutinitas.id",
+          dataSafety: "Mengumpulkan data minimal untuk analitik & iklan (AdMob/Firebase)",
+          deleteAccountFeature: false,
+          stores: ["Google Play Store"]
+        },
+        komunitas: {
+          selectedPreset: "komunitas",
+          appName: "RuangWarga Komunitas",
+          tagline: "Ruang diskusi warga & hobi yang aman dari spam",
+          packageName: "id.ruangwarga.sosial",
+          versionName: "1.0.0",
+          versionCode: "1",
+          category: "Komunitas & Sosial",
+          targetUsers: ["Umum", "Keluarga", "Pelajar/Mahasiswa"],
+          problem: "Komunitas hobi dan warga lokal membutuhkan ruang diskusi yang rapi dan aman dari spam.",
+          solution: "Aplikasi komunitas dengan feed postingan, komentar, profil, serta moderasi UGC (lapor/blokir) & hapus akun sesuai syarat Play Store.",
+          kpi: "1.000 anggota aktif, waktu moderasi laporan < 24 jam, rating >= 4.4",
+          authOptions: ["Google Sign-In", "Email & Password"],
+          coreFeatures: ["Pencarian & Filter", "Upload Gambar / File", "Dark Mode", "Lapor / Blokir Konten (UGC)"],
+          deepLinkOptions: ["Deep Link / App Links", "Push Notification (FCM)"],
+          notificationBehavior: "Klik notifikasi komentar membuka postingan terkait",
+          customFeatures: [
+            { name: "Feed Postingan & Komentar", priority: "P0", story: "Sebagai anggota, saya ingin membuat postingan dan berkomentar untuk berdiskusi." },
+            { name: "Moderasi Lapor & Blokir UGC", priority: "P0", story: "Sebagai anggota, saya ingin melaporkan konten atau memblokir akun yang melanggar aturan." }
+          ],
+          navigationType: "Bottom Navigation Bar",
+          screenList: "Splash Screen, Login/Register, Feed Komunitas, Buat Postingan, Komentar, Notifikasi, Profil & Hapus Akun",
+          outOfScope: ["Versi iOS & Web Dashboard", "Payment Gateway Otomatis", "Login Sosial Media selain Google"],
+          outOfScopeCustom: "Belum mendukung panggilan suara/video antar anggota",
+          techStack: "Flutter",
+          architecture: "Clean Architecture",
+          screenOrientation: "Portrait Only (Terkunci Vertikal)",
+          minSdk: "API 26 (Android 8.0)",
+          targetSdk: "API 35 (Android 15)",
+          databases: ["Firebase Firestore", "Supabase"],
+          backupOptions: [],
+          integrations: ["Firebase Analytics", "Firebase Crashlytics"],
+          permissions: ["INTERNET", "POST_NOTIFICATIONS", "CAMERA", "READ_MEDIA_IMAGES"],
+          dataSchema: "User: id, nama, username, bio, avatar_url\nPost: id, author_id, konten, media_url, created_at\nReport: id, reporter_id, target_id, alasan, status",
+          monetization: ["Gratis Tanpa Iklan", "AdMob Native Advanced"],
+          privacyUrl: "https://ruangwarga.id/privacy",
+          termsUrl: "https://ruangwarga.id/terms",
+          supportEmail: "moderasi@ruangwarga.id",
+          dataSafety: "Mengumpulkan data akun, profil, atau transaksi pengguna",
+          deleteAccountFeature: true,
+          stores: ["Google Play Store"]
+        },
+        media: {
+          selectedPreset: "media",
+          appName: "SuaraPlay Streaming",
+          tagline: "Pemutar podcast & audio dengan kontrol latar belakang",
+          packageName: "id.suaraplay.media",
+          versionName: "1.0.0",
+          versionCode: "1",
+          category: "Media, Hiburan & Streaming",
+          targetUsers: ["Umum", "Pelajar/Mahasiswa", "Profesional"],
+          problem: "Pengguna ingin memutar podcast, audio, atau video dengan playlist pribadi dan kontrol di latar belakang.",
+          solution: "Aplikasi pemutar media Android dengan background playback, playlist, riwayat putar, dan cache offline.",
+          kpi: "Rata-rata waktu dengar >= 20 menit/hari, crash-free >= 99.5%",
+          authOptions: ["Mode Tamu (Offline tanpa login)", "Google Sign-In"],
+          coreFeatures: ["Pencarian & Filter", "Dark Mode", "Mode Offline / Caching"],
+          deepLinkOptions: ["Deep Link / App Links", "Push Notification (FCM)"],
+          notificationBehavior: "Klik notifikasi media membuka Full Player episode yang sedang diputar",
+          customFeatures: [
+            { name: "Pemutar Latar Belakang", priority: "P0", story: "Sebagai pendengar, saya ingin audio tetap berjalan saat layar HP terkunci." },
+            { name: "Playlist & Riwayat Putar", priority: "P0", story: "Sebagai pengguna, saya ingin membuat playlist dan melanjutkan episode terakhir." }
+          ],
+          navigationType: "Bottom Navigation Bar",
+          screenList: "Splash Screen, Home Jelajah, Pencarian, Mini & Full Player, Playlist Saya, Riwayat, Pengaturan",
+          outOfScope: ["Versi iOS & Web Dashboard", "Payment Gateway Otomatis"],
+          outOfScopeCustom: "Belum mendukung streaming 4K atau Chromecast di v1.0",
+          techStack: "Kotlin Native + Jetpack Compose",
+          architecture: "MVVM",
+          screenOrientation: "Auto-Rotate (Portrait & Landscape)",
+          minSdk: "API 26 (Android 8.0)",
+          targetSdk: "API 35 (Android 15)",
+          databases: ["Lokal SQLite / Room", "REST API Kustom"],
+          backupOptions: ["Android Auto Backup"],
+          integrations: ["Firebase Analytics", "Firebase Crashlytics"],
+          permissions: ["INTERNET", "POST_NOTIFICATIONS", "READ_MEDIA_IMAGES"],
+          dataSchema: "MediaItem: id, judul, kreator, durasi, stream_url, is_cached\nPlaylist: id, nama, created_at\nHistory: id, media_id, last_position_ms",
+          monetization: ["Freemium", "Langganan (Subscription)", "AdMob Banner"],
+          privacyUrl: "https://suaraplay.id/privacy",
+          termsUrl: "https://suaraplay.id/terms",
+          supportEmail: "halo@suaraplay.id",
+          dataSafety: "Mengumpulkan data minimal untuk analitik & iklan (AdMob/Firebase)",
+          deleteAccountFeature: true,
+          stores: ["Google Play Store"]
+        },
+        perjalanan: {
+          selectedPreset: "perjalanan",
+          appName: "JelajahLokal Peta",
+          tagline: "Direktori kuliner, wisata & rute terdekat berbasis GPS",
+          packageName: "id.jelajahlokal.maps",
+          versionName: "1.0.0",
+          versionCode: "1",
+          category: "Perjalanan, Peta & Direktori Lokal",
+          targetUsers: ["Umum", "Keluarga", "Profesional"],
+          problem: "Wisatawan kesulitan menemukan tempat makan, wisata, atau layanan terdekat beserta rute dan ulasan jujur.",
+          solution: "Aplikasi direktori lokal berbasis peta GPS interaktif dengan pencarian radius, detail lokasi, ulasan, dan navigasi instan.",
+          kpi: "500+ titik lokasi terverifikasi, waktu muat peta < 2.5 detik",
+          authOptions: ["Mode Tamu (Offline tanpa login)", "Google Sign-In"],
+          coreFeatures: ["Pencarian & Filter", "Upload Gambar / File", "Dark Mode", "Mode Offline / Caching"],
+          deepLinkOptions: ["Deep Link / App Links", "Push Notification (FCM)"],
+          notificationBehavior: "Klik notifikasi rekomendasi membuka Detail Tempat di peta",
+          customFeatures: [
+            { name: "Peta & Lokasi Terdekat", priority: "P0", story: "Sebagai pengguna, saya ingin melihat tempat menarik di sekitar koordinat GPS saya." },
+            { name: "Detail Lokasi & Navigasi", priority: "P0", story: "Sebagai pengguna, saya ingin membuka rute langsung ke tempat tujuan." }
+          ],
+          navigationType: "Bottom Navigation Bar",
+          screenList: "Splash Screen, Home Peta, Daftar Terdekat, Filter Kategori, Detail Tempat, Favorit, Pengaturan",
+          outOfScope: ["Versi iOS & Web Dashboard", "Payment Gateway Otomatis", "Login Sosial Media selain Google"],
+          outOfScopeCustom: "Belum mendukung navigasi turn-by-turn offline penuh",
+          techStack: "Kotlin Native + Jetpack Compose",
+          architecture: "MVVM",
+          screenOrientation: "Portrait Only (Terkunci Vertikal)",
+          minSdk: "API 26 (Android 8.0)",
+          targetSdk: "API 35 (Android 15)",
+          databases: ["REST API Kustom", "Lokal SQLite / Room"],
+          backupOptions: [],
+          integrations: ["Firebase Analytics", "Firebase Crashlytics", "Google Maps"],
+          permissions: ["INTERNET", "ACCESS_FINE_LOCATION", "CAMERA", "READ_MEDIA_IMAGES"],
+          dataSchema: "Place: id, nama, kategori, lat, lng, alamat, rating, jam_buka\nReview: id, place_id, user_name, rating, komentar",
+          monetization: ["AdMob Banner", "AdMob Interstitial"],
+          privacyUrl: "https://jelajahlokal.id/privacy",
+          termsUrl: "https://jelajahlokal.id/terms",
+          supportEmail: "info@jelajahlokal.id",
+          dataSafety: "Mengumpulkan data minimal untuk analitik & iklan (AdMob/Firebase)",
+          deleteAccountFeature: false,
+          stores: ["Google Play Store"]
+        },
+        game: {
+          selectedPreset: "game",
+          appName: "TebakCepat Kuis",
+          tagline: "Game kuis seru dengan level, timer, dan leaderboard",
+          packageName: "id.tebakcepat.kuis",
+          versionName: "1.0.0",
+          versionCode: "1",
+          category: "Game Kasual & Kuis",
+          targetUsers: ["Umum", "Pelajar/Mahasiswa"],
+          problem: "Pengguna membutuhkan hiburan singkat yang ringan, menantang, dan tetap mengasah wawasan.",
+          solution: "Game kasual dan kuis dengan sistem level, timer, skor, efek suara, serta papan peringkat (leaderboard).",
+          kpi: "Rata-rata 3 sesi/hari, retensi D7 >= 25%, rating >= 4.5",
+          authOptions: ["Mode Tamu (Offline tanpa login)", "Google Sign-In"],
+          coreFeatures: ["Dashboard / Statistik", "Dark Mode", "Mode Offline / Caching"],
+          deepLinkOptions: ["Push Notification (FCM)"],
+          notificationBehavior: "Klik notifikasi tantangan harian membuka Arena Kuis",
+          customFeatures: [
+            { name: "Level, Timer & Skor", priority: "P0", story: "Sebagai pemain, saya ingin menjawab soal sebelum waktu habis untuk meraih skor tertinggi." },
+            { name: "Leaderboard & Efek Suara", priority: "P1", story: "Sebagai pemain, saya ingin bersaing di papan peringkat dengan umpan balik suara yang seru." }
+          ],
+          navigationType: "Single Screen + Stack",
+          screenList: "Splash Screen, Menu Utama, Pilih Level, Arena Kuis, Hasil & Skor, Leaderboard, Pengaturan Suara",
+          outOfScope: ["Versi iOS & Web Dashboard", "Payment Gateway Otomatis"],
+          outOfScopeCustom: "Belum mendukung multiplayer real-time 1v1 di v1.0",
+          techStack: "Kotlin Native + Jetpack Compose",
+          architecture: "MVVM",
+          screenOrientation: "Portrait Only (Terkunci Vertikal)",
+          minSdk: "API 24 (Android 7.0)",
+          targetSdk: "API 35 (Android 15)",
+          databases: ["Lokal SQLite / Room", "Firebase Firestore"],
+          backupOptions: ["Android Auto Backup"],
+          integrations: ["Firebase Analytics", "Firebase Crashlytics"],
+          permissions: ["INTERNET", "POST_NOTIFICATIONS", "RECORD_AUDIO"],
+          dataSchema: "Question: id, level, teks_soal, opsi_json, jawaban_benar\nPlayerState: id, nickname, skor_tertinggi, koin, nyawa",
+          monetization: ["AdMob Banner", "AdMob Interstitial", "In-App Purchase"],
+          privacyUrl: "https://tebakcepat.id/privacy",
+          termsUrl: "https://tebakcepat.id/terms",
+          supportEmail: "game@tebakcepat.id",
+          dataSafety: "Mengumpulkan data minimal untuk analitik & iklan (AdMob/Firebase)",
+          deleteAccountFeature: false,
+          stores: ["Google Play Store", "Amazon Appstore"]
+        }
+      };
+
+      /* =========================================
+         3. STATE & STORAGE HELPERS
+         ========================================= */
+      var state = loadState();
+      var currentStep = 1;
+      var currentOutputTab = "prd";
+      var toastTimer = null;
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return Object.assign(clone(BASE_STATE), clone(PRESETS.keuangan));
+          }
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") {
+            return Object.assign(clone(BASE_STATE), clone(PRESETS.keuangan));
+          }
+          return Object.assign(clone(BASE_STATE), parsed);
+        } catch (err) {
+          return Object.assign(clone(BASE_STATE), clone(PRESETS.keuangan));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore quota or restricted storage errors safely
+        }
+      }
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        var toast = $("toast");
+        var toastMsg = $("toastMessage");
+        if (!toast || !toastMsg) return;
+        toastMsg.textContent = msg;
+        toast.classList.remove("opacity-0", "translate-y-3");
+        toast.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("opacity-100", "translate-y-0");
+          toast.classList.add("opacity-0", "translate-y-3");
+        }, 2500);
+      }
+
+      function getTodayFormatted() {
+        try {
+          return new Date().toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          });
+        } catch (err) {
+          return new Date().toISOString().slice(0, 10);
+        }
+      }
+
+      /* =========================================
+         4. FORM RENDERING HELPERS
+         ========================================= */
+      function buildCheckGrid(containerId, stateKey, items) {
+        var container = $(containerId);
+        if (!container) return;
+        var selected = Array.isArray(state[stateKey]) ? state[stateKey] : [];
+        container.innerHTML = "";
+
+        items.forEach(function (labelText, idx) {
+          var isChecked = selected.indexOf(labelText) !== -1;
+          var card = document.createElement("label");
+          card.className = "option-card flex items-start gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 cursor-pointer hover:border-slate-300" + (isChecked ? " is-selected" : "");
+
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.id = stateKey + "_" + idx;
+          cb.checked = isChecked;
+          cb.className = "w-4 h-4 mt-0.5 accent-indigo-600 rounded shrink-0 cursor-pointer";
+          cb.addEventListener("change", function () {
+            var arr = Array.isArray(state[stateKey]) ? state[stateKey].slice() : [];
+            var pos = arr.indexOf(labelText);
+            if (cb.checked && pos === -1) {
+              arr.push(labelText);
+            } else if (!cb.checked && pos !== -1) {
+              arr.splice(pos, 1);
+            }
+            state[stateKey] = arr;
+            card.classList.toggle("is-selected", cb.checked);
+            saveState();
+            renderPreview();
+          });
+
+          var span = document.createElement("span");
+          span.className = "leading-snug";
+          span.textContent = labelText;
+
+          card.appendChild(cb);
+          card.appendChild(span);
+          container.appendChild(card);
+        });
+      }
+
+      function buildRadioGrid(containerId, stateKey, items) {
+        var container = $(containerId);
+        if (!container) return;
+        var currentVal = state[stateKey];
+        container.innerHTML = "";
+
+        items.forEach(function (labelText, idx) {
+          var isSelected = currentVal === labelText;
+          var card = document.createElement("label");
+          card.className = "option-card flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 cursor-pointer hover:border-slate-300" + (isSelected ? " is-selected" : "");
+
+          var radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = stateKey;
+          radio.id = stateKey + "_" + idx;
+          radio.value = labelText;
+          radio.checked = isSelected;
+          radio.className = "w-4 h-4 accent-indigo-600 shrink-0 cursor-pointer";
+          radio.addEventListener("change", function () {
+            if (!radio.checked) return;
+            state[stateKey] = labelText;
+            buildRadioGrid(containerId, stateKey, items);
+            saveState();
+            renderPreview();
+          });
+
+          var span = document.createElement("span");
+          span.className = "leading-snug";
+          span.textContent = labelText;
+
+          card.appendChild(radio);
+          card.appendChild(span);
+          container.appendChild(card);
+        });
+      }
+
+      function renderAllGrids() {
+        buildCheckGrid("gridTargetUsers", "targetUsers", OPTIONS.targetUsers);
+        buildCheckGrid("gridAuthOptions", "authOptions", OPTIONS.authOptions);
+        buildCheckGrid("gridCoreFeatures", "coreFeatures", OPTIONS.coreFeatures);
+        buildCheckGrid("gridDeepLinkOptions", "deepLinkOptions", OPTIONS.deepLinkOptions);
+        buildCheckGrid("gridOutOfScope", "outOfScope", OPTIONS.outOfScopeOptions);
+        buildRadioGrid("gridTechStack", "techStack", OPTIONS.techStack);
+        buildCheckGrid("gridDatabases", "databases", OPTIONS.databases);
+        buildCheckGrid("gridBackupOptions", "backupOptions", OPTIONS.backupOptions);
+        buildCheckGrid("gridIntegrations", "integrations", OPTIONS.integrations);
+        buildCheckGrid("gridPermissions", "permissions", OPTIONS.permissions);
+        buildCheckGrid("gridMonetization", "monetization", OPTIONS.monetization);
+        buildCheckGrid("gridAdmobRules", "admobRules", OPTIONS.admobRules);
+        buildCheckGrid("gridSecurityChecklist", "securityChecklist", OPTIONS.securityChecklist);
+        buildCheckGrid("gridStores", "stores", OPTIONS.stores);
+        buildCheckGrid("gridReleaseBuildOptions", "releaseBuildOptions", OPTIONS.releaseBuildOptions);
+        buildCheckGrid("gridPerformance", "performance", OPTIONS.performance);
+        buildCheckGrid("gridQaChecklist", "qaChecklist", OPTIONS.qaChecklist);
+      }
+
+      function syncInputsFromState() {
+        var fieldIds = [
+          "presetSelector", "appName", "tagline", "packageName", "versionName", "versionCode",
+          "category", "problem", "solution", "kpi", "notificationBehavior",
+          "navigationType", "screenList", "outOfScopeCustom",
+          "architecture", "screenOrientation", "minSdk", "targetSdk", "dataSchema", "uiDesignGuide",
+          "uiStateLoadingDesc", "uiStateEmptyDesc", "uiStateErrorDesc", "uiStateOfflineDesc",
+          "admobAppId", "admobUnitId", "privacyUrl", "termsUrl", "supportEmail", "dataSafety",
+          "proguardNote", "milestones"
+        ];
+        fieldIds.forEach(function (id) {
+          var el = $(id);
+          if (!el) return;
+          var key = id === "presetSelector" ? "selectedPreset" : id;
+          el.value = state[key] != null ? String(state[key]) : "";
+        });
+
+        var boolMap = {
+          uiStateLoadingEnabled: "uiStateLoadingEnabled",
+          uiStateEmptyEnabled: "uiStateEmptyEnabled",
+          uiStateErrorEnabled: "uiStateErrorEnabled",
+          uiStateOfflineEnabled: "uiStateOfflineEnabled",
+          deleteAccountToggle: "deleteAccountFeature"
+        };
+        Object.keys(boolMap).forEach(function (id) {
+          var el = $(id);
+          if (el) el.checked = Boolean(state[boolMap[id]]);
+        });
+      }
+
+      function renderCustomFeatures() {
+        var list = $("customFeatureList");
+        var countEl = $("customFeatureCount");
+        if (!list) return;
+        var items = Array.isArray(state.customFeatures) ? state.customFeatures : [];
+        if (countEl) countEl.textContent = items.length + " item";
+
+        if (items.length === 0) {
+          list.innerHTML = '<div class="text-xs text-slate-400 text-center py-2">Belum ada fitur kustom.</div>';
+          return;
+        }
+
+        list.innerHTML = "";
+        items.forEach(function (feat, idx) {
+          var prioClass = feat.priority === "P0"
+            ? "bg-rose-50 text-rose-700 border-rose-200"
+            : feat.priority === "P1"
+              ? "bg-amber-50 text-amber-700 border-amber-200"
+              : "bg-slate-100 text-slate-700 border-slate-200";
+
+          var row = document.createElement("div");
+          row.className = "flex items-start justify-between gap-2 rounded-xl border border-slate-200 bg-white p-2.5";
+
+          var info = document.createElement("div");
+          info.className = "min-w-0 flex-1";
+          info.innerHTML =
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<span class="text-xs font-bold text-slate-900">' + escapeHtml(feat.name) + '</span>' +
+              '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ' + prioClass + '">' + escapeHtml(feat.priority) + '</span>' +
+            '</div>' +
+            '<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">' + escapeHtml(feat.story) + '</p>';
+
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "text-[11px] font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-1 rounded-lg transition cursor-pointer shrink-0";
+          delBtn.textContent = "Hapus";
+          delBtn.addEventListener("click", function () {
+            state.customFeatures.splice(idx, 1);
+            saveState();
+            renderCustomFeatures();
+            renderPreview();
+          });
+
+          row.appendChild(info);
+          row.appendChild(delBtn);
+          list.appendChild(row);
+        });
+      }
+
+      /* =========================================
+         5. PARSERS & GENERATORS (MD + AI PROMPT)
+         ========================================= */
+      function parseScreens() {
+        return String(state.screenList || "")
+          .split(/[,\n]+/)
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+      }
+
+      function getOutOfScopeList() {
+        var selected = Array.isArray(state.outOfScope) ? state.outOfScope : [];
+        var custom = String(state.outOfScopeCustom || "")
+          .split(/\n+/)
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+        return selected.concat(custom);
+      }
+
+      function getUiStatesList() {
+        var arr = [];
+        if (state.uiStateLoadingEnabled) arr.push({ name: "Loading State", desc: state.uiStateLoadingDesc || "-" });
+        if (state.uiStateEmptyEnabled) arr.push({ name: "Empty State", desc: state.uiStateEmptyDesc || "-" });
+        if (state.uiStateErrorEnabled) arr.push({ name: "Error State", desc: state.uiStateErrorDesc || "-" });
+        if (state.uiStateOfflineEnabled) arr.push({ name: "Offline State", desc: state.uiStateOfflineDesc || "-" });
+        return arr;
+      }
+
+      function getVersionLabel() {
+        var vn = (state.versionName || "1.0.0").trim();
+        var vc = String(state.versionCode || "1").trim() || "1";
+        return "v" + vn + " (versionCode: " + vc + ")";
+      }
+
+      function generateMarkdownPRD() {
+        var appName = (state.appName || "").trim() || "Nama Aplikasi Android";
+        var pkg = (state.packageName || "").trim() || "id.namadomain.app";
+        var screens = parseScreens();
+        var oos = getOutOfScopeList();
+        var uiStates = getUiStatesList();
+        var customRows = (Array.isArray(state.customFeatures) && state.customFeatures.length)
+          ? state.customFeatures.map(function (f, i) {
+              return "| F-0" + (i + 1) + " | " + f.name + " | " + f.priority + " | " + f.story + " |";
+            }).join("\n")
+          : "| - | _Belum ada fitur kustom_ | - | - |";
+
+        return [
+          "# PRD: " + appName,
+          state.tagline ? "_" + state.tagline + "_" : "",
+          "",
+          "> **Package Name:** `" + pkg + "`  ",
+          "> **Versi Rilis:** " + getVersionLabel() + "  ",
+          "> **Kategori:** " + state.category + "  ",
+          "> **Tech Stack:** " + state.techStack + " (" + state.architecture + ")  ",
+          "> **SDK:** Min " + state.minSdk + " | Target " + state.targetSdk + "  ",
+          "> **Orientasi Layar:** " + state.screenOrientation + "  ",
+          "> **Tanggal:** " + getTodayFormatted(),
+          "",
+          "---",
+          "",
+          "## 1. Identitas & Masalah",
+          "- **Tagline:** " + (state.tagline || "-"),
+          "- **Target Pengguna:** " + ((state.targetUsers || []).join(", ") || "-"),
+          "",
+          "### Masalah",
+          state.problem || "_Belum diisi._",
+          "",
+          "### Solusi",
+          state.solution || "_Belum diisi._",
+          "",
+          "### Target KPI / Metrik Keberhasilan",
+          state.kpi || "_Belum ditentukan._",
+          "",
+          "---",
+          "",
+          "## 2. Fitur & Scope",
+          "### Autentikasi",
+          (state.authOptions || []).map(function (x) { return "- " + x; }).join("\n") || "- Tidak ada",
+          "",
+          "### Fitur Inti",
+          (state.coreFeatures || []).map(function (x) { return "- " + x; }).join("\n") || "- Belum dipilih",
+          "",
+          "### Deep Link & Notifikasi (FCM)",
+          "- **Opsi Aktif:** " + ((state.deepLinkOptions || []).join(", ") || "-"),
+          "- **Perilaku Klik Notifikasi:** " + (state.notificationBehavior || "-"),
+          "",
+          "### Fitur Kustom & User Stories",
+          "| ID | Nama Fitur | Prioritas | User Story |",
+          "| :--- | :--- | :--- | :--- |",
+          customRows,
+          "",
+          "### Navigasi & Daftar Layar",
+          "- **Pola Navigasi:** " + state.navigationType,
+          screens.length ? screens.map(function (s, i) { return (i + 1) + ". " + s; }).join("\n") : "- Belum ditentukan",
+          "",
+          "### Out-of-Scope v1.0 (Tidak Dibuat Sekarang)",
+          oos.length ? oos.map(function (x) { return "- " + x; }).join("\n") : "- Belum ditentukan",
+          "",
+          "---",
+          "",
+          "## 3. Teknis, Arsitektur & UI States",
+          "- **Tech Stack:** " + state.techStack,
+          "- **Arsitektur:** " + state.architecture,
+          "- **Orientasi Layar:** " + state.screenOrientation,
+          "- **Minimum SDK:** " + state.minSdk,
+          "- **Target SDK:** " + state.targetSdk,
+          "- **Database / Backend:** " + ((state.databases || []).join(", ") || "-"),
+          "- **Backup & Export Data Lokal:** " + ((state.backupOptions || []).join(", ") || "-"),
+          "- **Integrasi:** " + ((state.integrations || []).join(", ") || "-"),
+          "- **Izin Android (Permissions):** " + ((state.permissions || []).map(function (p) { return "`" + p + "`"; }).join(", ") || "-"),
+          "- **Panduan UI/UX & Palet Warna:** " + (state.uiDesignGuide || "-"),
+          "",
+          "### Skema Data / Entitas",
+          "```text",
+          state.dataSchema || "Belum ditentukan",
+          "```",
+          "",
+          "### UI States Wajib",
+          uiStates.length ? uiStates.map(function (u) { return "- **" + u.name + ":** " + u.desc; }).join("\n") : "- Standar",
+          "",
+          "---",
+          "",
+          "## 4. Monetisasi, Legal & Keamanan",
+          "- **Model Bisnis:** " + ((state.monetization || []).join(", ") || "Gratis Tanpa Iklan"),
+          "- **AdMob App ID:** " + (state.admobAppId || "_Gunakan Test ID saat dev_"),
+          "- **AdMob Ad Unit ID:** " + (state.admobUnitId || "_Gunakan Test ID saat dev_"),
+          "- **Privacy Policy:** " + (state.privacyUrl || "-"),
+          "- **Terms of Use:** " + (state.termsUrl || "-"),
+          "- **Support Email:** " + (state.supportEmail || "-"),
+          "- **Data Safety Play Store:** " + state.dataSafety,
+          "- **Hapus Akun (In-App & Web):** " + (state.deleteAccountFeature ? "Wajib Aktif" : "Tidak Diperlukan"),
+          "",
+          "### Aturan & Kepatuhan AdMob",
+          (state.admobRules || []).map(function (r) { return "- [x] " + r; }).join("\n") || "- -",
+          "",
+          "### Checklist Keamanan API & Penyimpanan Lokal",
+          (state.securityChecklist || []).map(function (s) { return "- [x] " + s; }).join("\n") || "- -",
+          "",
+          "---",
+          "",
+          "## 5. Distribusi, Build & QA Rilis",
+          "- **Version Name / Code:** `" + (state.versionName || "1.0.0") + "` / `" + (state.versionCode || "1") + "`",
+          "- **Target Store:** " + ((state.stores || []).join(", ") || "-"),
+          "- **Catatan Signing / Keystore:** " + (state.proguardNote || "-"),
+          "",
+          "### R8 / ProGuard & Build Release",
+          (state.releaseBuildOptions || []).map(function (b) { return "- [x] " + b; }).join("\n") || "- -",
+          "",
+          "### Target Performa",
+          (state.performance || []).map(function (p) { return "- [x] " + p; }).join("\n") || "- Standar Android",
+          "",
+          "### Kriteria Pengujian Dasar (QA Acceptance Checklist)",
+          (state.qaChecklist || []).map(function (q) { return "- [ ] " + q; }).join("\n") || "- -",
+          "",
+          "### Milestone / Timeline",
+          "```text",
+          state.milestones || DEFAULT_MILESTONES,
+          "```"
+        ].join("\n");
+      }
+
+      function generateAIPrompt() {
+        var ai = state.targetAi || "chatgpt";
+        var appName = (state.appName || "").trim() || "Nama Aplikasi";
+        var pkg = (state.packageName || "").trim() || "id.namadomain.app";
+        var customStr = (Array.isArray(state.customFeatures) && state.customFeatures.length)
+          ? state.customFeatures.map(function (f) { return "  - [" + f.priority + "] " + f.name + ": " + f.story; }).join("\n")
+          : "  - (Tidak ada fitur kustom)";
+        var oosList = getOutOfScopeList();
+        var oosStr = oosList.length
+          ? oosList.map(function (x) { return "  - [JANGAN DIBUAT] " + x; }).join("\n")
+          : "  - Fokus hanya pada fitur MVP";
+        var uiStr = getUiStatesList().map(function (u) { return "  - " + u.name + ": " + u.desc; }).join("\n");
+
+        var contextBlock = [
+          "=== 1. IDENTITAS APLIKASI ===",
+          "Nama         : " + appName,
+          "Tagline      : " + (state.tagline || "-"),
+          "Package Name : " + pkg,
+          "Versi Rilis  : versionName=\"" + (state.versionName || "1.0.0") + "\", versionCode=" + (state.versionCode || "1"),
+          "Kategori     : " + state.category,
+          "Target User  : " + ((state.targetUsers || []).join(", ") || "Umum"),
+          "Masalah      : " + (state.problem || "-"),
+          "Solusi       : " + (state.solution || "-"),
+          "KPI          : " + (state.kpi || "-"),
+          "",
+          "=== 2. TEKNIS, ARSITEKTUR & ORIENTASI ===",
+          "Tech Stack   : " + state.techStack,
+          "Arsitektur   : " + state.architecture,
+          "Orientasi    : " + state.screenOrientation,
+          "Min SDK      : " + state.minSdk,
+          "Target SDK   : " + state.targetSdk,
+          "Database     : " + ((state.databases || []).join(", ") || "-"),
+          "Backup Lokal : " + ((state.backupOptions || []).join(", ") || "-"),
+          "Integrasi    : " + ((state.integrations || []).join(", ") || "-"),
+          "Permissions  : " + ((state.permissions || []).join(", ") || "-"),
+          "Panduan UI   : " + (state.uiDesignGuide || "-"),
+          "",
+          "=== 3. SKEMA DATA ===",
+          state.dataSchema || "(Rancang entitas terbaik sesuai fitur)",
+          "",
+          "=== 4. FITUR MVP, DEEP LINK & NAVIGASI ===",
+          "Navigasi     : " + state.navigationType,
+          "Daftar Layar : " + (parseScreens().join(" -> ") || "Splash -> Home -> Detail"),
+          "Autentikasi  : " + ((state.authOptions || []).join(", ") || "-"),
+          "Fitur Inti   : " + ((state.coreFeatures || []).join(", ") || "-"),
+          "Deep Link/FCM: " + ((state.deepLinkOptions || []).join(", ") || "-") + " | Klik: " + (state.notificationBehavior || "-"),
+          "Fitur Kustom :",
+          customStr,
+          "",
+          "=== 5. OUT-OF-SCOPE v1.0 (PATUHI!) ===",
+          oosStr,
+          "",
+          "=== 6. UI STATES WAJIB ===",
+          uiStr || "  - Tangani loading, empty, error, dan offline dengan rapi.",
+          "",
+          "=== 7. MONETISASI, KEAMANAN & PLAY STORE ===",
+          "Store        : " + ((state.stores || []).join(", ") || "Google Play Store"),
+          "Monetisasi   : " + ((state.monetization || []).join(", ") || "Gratis"),
+          "AdMob Rules  : " + ((state.admobRules || []).join("; ") || "-"),
+          "Keamanan     : " + ((state.securityChecklist || []).join("; ") || "-"),
+          "Data Safety  : " + state.dataSafety,
+          "Hapus Akun   : " + (state.deleteAccountFeature ? "Wajib tersedia" : "Tidak diperlukan"),
+          "",
+          "=== 8. BUILD RELEASE & QA ===",
+          "R8/ProGuard  : " + ((state.releaseBuildOptions || []).join("; ") || "-"),
+          "Signing Note : " + (state.proguardNote || "-"),
+          "QA Checklist : " + ((state.qaChecklist || []).join("; ") || "-")
+        ].join("\n");
+
+        if (ai === "chatgpt") {
+          return [
+            "Bertindaklah sebagai Principal Android Engineer ahli " + state.techStack + " dengan arsitektur " + state.architecture + ".",
+            "Bantu saya membangun aplikasi Android \"" + appName + "\" (" + pkg + ") dari nol hingga siap compile di Android Studio.",
+            "",
+            contextBlock,
+            "",
+            "=== MODE KERJA 2 TAHAP (WAJIB) ===",
+            "1. TAHAP 1 (Respons Pertama): Tampilkan HANYA struktur folder proyek lengkap, file dependency Gradle/pubspec (sertakan versionName & versionCode serta konfigurasi R8/ProGuard), dan AndroidManifest.xml (termasuk orientasi layar & izin). Akhiri dengan daftar urutan file yang akan ditulis, lalu tunggu saya membalas \"lanjut\".",
+            "2. TAHAP 2 (Respons Berikutnya): Setiap kali saya membalas \"lanjut\", kirimkan KODE LENGKAP untuk 1-2 file saja sesuai urutan beserta path file-nya.",
+            "",
+            "=== ATURAN NO PLACEHOLDER (WAJIB) ===",
+            "- Tulis kode lengkap yang siap compile.",
+            "- DILARANG menulis komentar TODO, elipsis, atau potongan seperti `// ... rest of code`.",
+            "- Patuhi checklist keamanan, UI States, dan Out-of-Scope.",
+            "",
+            "Mulai sekarang dengan TAHAP 1."
+          ].join("\n");
+        }
+
+        if (ai === "claude") {
+          return [
+            "<role>",
+            "Anda adalah Principal Android Engineer & Software Architect berpengalaman dalam " + state.techStack + " (" + state.architecture + ").",
+            "</role>",
+            "",
+            "<prd>",
+            contextBlock,
+            "</prd>",
+            "",
+            "<instructions>",
+            "Rancang arsitektur end-to-end yang modular dan produksi-siap:",
+            "1. Tampilkan struktur folder proyek lengkap, Gradle (dengan versionName/versionCode & R8/ProGuard), dan AndroidManifest.xml.",
+            "2. Implementasikan data layer (model/entity, database/API, backup lokal jika aktif, repository).",
+            "3. Implementasikan navigasi (" + state.navigationType + "), 4 UI States, Deep Link/FCM, dan fitur prioritas P0 secara lengkap.",
+            "4. Tanpa placeholder, tanpa `// ... rest of code`, siap compile.",
+            "</instructions>"
+          ].join("\n");
+        }
+
+        if (ai === "gemini") {
+          return [
+            "Bertindaklah sebagai Senior Android Developer & Jetpack Specialist.",
+            "Gunakan konteks PRD berikut untuk merancang aplikasi Android \"" + appName + "\" (" + pkg + ") dengan standar Android & Material Design 3 terbaru.",
+            "",
+            contextBlock,
+            "",
+            "=== FOKUS IMPLEMENTASI ===",
+            "1. Gunakan versi library Jetpack stabil terbaru yang kompatibel dengan " + state.minSdk + " dan " + state.targetSdk + ".",
+            "2. Berikan panduan setup Android Studio, Gradle (versionName/versionCode & R8/ProGuard), dan AndroidManifest.xml.",
+            "3. Susun kode lengkap dengan arsitektur " + state.architecture + ", keamanan standar, dan 4 UI States tanpa placeholder."
+          ].join("\n");
+        }
+
+        return [
+          "Bertindaklah sebagai Principal Android Engineer.",
+          "Buatkan rancangan teknis, struktur folder, skema data, dan kode implementasi MVP lengkap untuk aplikasi Android berikut:",
+          "",
+          contextBlock,
+          "",
+          "Output yang diminta:",
+          "1. Struktur folder & package proyek (" + pkg + ").",
+          "2. Dependency, versionName/versionCode, R8/ProGuard, dan AndroidManifest.xml.",
+          "3. Kode lengkap data layer, navigasi, layar Home, dan fitur P0 tanpa placeholder."
+        ].join("\n");
+      }
+
+      /* =========================================
+         6. LIVE PREVIEW RENDERER
+         ========================================= */
+      function renderPillList(items, colorClass) {
+        if (!Array.isArray(items) || items.length === 0) {
+          return '<span class="text-xs text-slate-400">Belum dipilih</span>';
+        }
+        return items.map(function (item) {
+          return '<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-medium border ' + colorClass + '">' + escapeHtml(item) + '</span>';
+        }).join("");
+      }
+
+      function renderCheckListHtml(items, iconColor) {
+        if (!Array.isArray(items) || items.length === 0) {
+          return '<li class="text-xs text-slate-500">-</li>';
+        }
+        return items.map(function (item) {
+          return '<li class="flex items-start gap-2 text-xs text-slate-800"><span class="' + iconColor + ' font-bold">✓</span><span>' + escapeHtml(item) + '</span></li>';
+        }).join("");
+      }
+
+      function renderPreview() {
+        var card = $("prdDocumentCard");
+        var copyLabel = $("btnCopyLabel");
+        if (copyLabel) {
+          copyLabel.textContent = currentOutputTab === "prd" ? "Copy Markdown" : "Copy Prompt";
+        }
+        if (!card) return;
+
+        if (currentOutputTab === "prompt") {
+          var ai = state.targetAi || "chatgpt";
+          var aiButtons = [
+            { id: "chatgpt", label: "ChatGPT (Bertahap)" },
+            { id: "claude", label: "Claude (End-to-End)" },
+            { id: "gemini", label: "Gemini (Jetpack/MD3)" },
+            { id: "universal", label: "Universal" }
+          ].map(function (b) {
+            var activeCls = ai === b.id
+              ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50";
+            return '<button type="button" data-ai="' + b.id + '" class="ai-target-btn px-3 py-1.5 rounded-full border text-xs font-semibold transition cursor-pointer ' + activeCls + '">' + b.label + '</button>';
+          }).join("");
+
+          card.innerHTML =
+            '<div class="border-b border-slate-200 pb-4 mb-5">' +
+              '<span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2">AI Coding Prompt</span>' +
+              '<h2 class="text-xl font-extrabold text-slate-900">' + escapeHtml(state.appName || "Aplikasi Android") + '</h2>' +
+              '<p class="text-xs text-slate-500 mt-1">Pilih format instruksi yang sesuai dengan AI coding assistant pilihanmu.</p>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2 mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200">' +
+              '<span class="text-xs font-semibold text-slate-700 mr-1">Target AI Coding:</span>' +
+              aiButtons +
+            '</div>' +
+            '<pre class="rounded-xl bg-slate-900 text-slate-100 p-4 sm:p-5 text-xs leading-relaxed font-mono whitespace-pre-wrap break-words overflow-x-auto">' + escapeHtml(generateAIPrompt()) + '</pre>';
+
+          card.querySelectorAll(".ai-target-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              state.targetAi = btn.getAttribute("data-ai") || "chatgpt";
+              saveState();
+              renderPreview();
+              showToast("Target AI diubah ke " + btn.textContent);
+            });
+          });
+          return;
+        }
+
+        var appName = (state.appName || "").trim() || "Nama Aplikasi Android";
+        var pkg = (state.packageName || "").trim() || "id.namadomain.app";
+        var screens = parseScreens();
+        var oos = getOutOfScopeList();
+        var uiStates = getUiStatesList();
+
+        var customRows = (Array.isArray(state.customFeatures) && state.customFeatures.length)
+          ? state.customFeatures.map(function (f, i) {
+              var badge = f.priority === "P0"
+                ? "bg-rose-50 text-rose-700 border-rose-200"
+                : f.priority === "P1"
+                  ? "bg-amber-50 text-amber-700 border-amber-200"
+                  : "bg-slate-100 text-slate-700 border-slate-200";
+              return '<tr class="border-t border-slate-200">' +
+                '<td class="px-3 py-2 font-mono text-xs font-semibold text-slate-600">F-0' + (i + 1) + '</td>' +
+                '<td class="px-3 py-2 text-xs font-semibold text-slate-900">' + escapeHtml(f.name) + '</td>' +
+                '<td class="px-3 py-2"><span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ' + badge + '">' + escapeHtml(f.priority) + '</span></td>' +
+                '<td class="px-3 py-2 text-xs text-slate-600">' + escapeHtml(f.story) + '</td>' +
+              '</tr>';
+            }).join("")
+          : '<tr class="border-t border-slate-200"><td colspan="4" class="px-3 py-3 text-xs text-center text-slate-400">Belum ada fitur kustom ditambahkan.</td></tr>';
+
+        var uiStatesHtml = uiStates.length
+          ? uiStates.map(function (u) {
+              return '<div class="rounded-lg bg-white border border-indigo-100 p-2.5">' +
+                '<div class="text-xs font-bold text-indigo-900">' + escapeHtml(u.name) + '</div>' +
+                '<div class="text-[11px] text-slate-600 mt-0.5">' + escapeHtml(u.desc) + '</div>' +
+              '</div>';
+            }).join("")
+          : '<div class="text-xs text-slate-500">Tidak ada UI State dipilih.</div>';
+
+        var oosHtml = oos.length
+          ? oos.map(function (item) {
+              return '<li class="flex items-start gap-2 text-xs text-rose-900"><span class="text-rose-500 font-bold">✕</span><span>' + escapeHtml(item) + '</span></li>';
+            }).join("")
+          : '<li class="text-xs text-slate-500">Belum ditentukan.</li>';
+
+        card.innerHTML =
+          /* Document Header */
+          '<div class="border-b-2 border-indigo-600 pb-5 mb-6">' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap mb-2">' +
+              '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">PRD v2.4 • Production-Ready</span>' +
+              '<span class="text-xs text-slate-500 font-medium">' + escapeHtml(getTodayFormatted()) + '</span>' +
+            '</div>' +
+            '<h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">' + escapeHtml(appName) + '</h1>' +
+            (state.tagline ? '<p class="text-sm text-slate-600 mt-1">' + escapeHtml(state.tagline) + '</p>' : '') +
+            '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">' +
+              '<div><div class="text-slate-400 text-[10px] font-semibold uppercase">Package Name</div><div class="font-mono font-semibold text-slate-800 truncate">' + escapeHtml(pkg) + '</div></div>' +
+              '<div><div class="text-slate-400 text-[10px] font-semibold uppercase">Versi Rilis</div><div class="font-mono font-semibold text-slate-800">v' + escapeHtml(state.versionName || "1.0.0") + ' (' + escapeHtml(state.versionCode || "1") + ')</div></div>' +
+              '<div><div class="text-slate-400 text-[10px] font-semibold uppercase">Kategori</div><div class="font-semibold text-slate-800 truncate">' + escapeHtml(state.category) + '</div></div>' +
+              '<div><div class="text-slate-400 text-[10px] font-semibold uppercase">Orientasi</div><div class="font-semibold text-slate-800 truncate">' + escapeHtml(state.screenOrientation) + '</div></div>' +
+            '</div>' +
+          '</div>' +
+
+          /* Section 1 */
+          '<section class="mb-6 print-break-inside-avoid">' +
+            '<h2 class="text-sm font-bold uppercase tracking-wider text-indigo-700 mb-3 flex items-center gap-2"><span class="w-1.5 h-4 bg-indigo-600 rounded-full"></span>1. Identitas &amp; Masalah</h2>' +
+            '<div class="space-y-3 text-sm text-slate-700">' +
+              '<div><h3 class="text-xs font-bold text-slate-900 mb-1">Masalah</h3><p class="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">' + escapeHtml(state.problem || "Belum diisi.") + '</p></div>' +
+              '<div><h3 class="text-xs font-bold text-slate-900 mb-1">Solusi</h3><p class="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">' + escapeHtml(state.solution || "Belum diisi.") + '</p></div>' +
+              '<div><h3 class="text-xs font-bold text-slate-900 mb-1">KPI / Metrik Keberhasilan</h3><p class="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">' + escapeHtml(state.kpi || "Belum ditentukan.") + '</p></div>' +
+              '<div><h3 class="text-xs font-bold text-slate-900 mb-1.5">Target Pengguna</h3><div class="flex flex-wrap gap-1.5">' + renderPillList(state.targetUsers, "bg-slate-100 text-slate-700 border-slate-200") + '</div></div>' +
+            '</div>' +
+          '</section>' +
+
+          /* Section 2 */
+          '<section class="mb-6 print-break-inside-avoid">' +
+            '<h2 class="text-sm font-bold uppercase tracking-wider text-indigo-700 mb-3 flex items-center gap-2"><span class="w-1.5 h-4 bg-indigo-600 rounded-full"></span>2. Fitur &amp; Scope</h2>' +
+            '<div class="space-y-4">' +
+              '<div><h3 class="text-xs font-bold text-slate-900 mb-1.5">Autentikasi</h3><div class="flex flex-wrap gap-1.5">' + renderPillList(state.authOptions, "bg-slate-100 text-slate-700 border-slate-200") + '</div></div>' +
+              '<div><h3 class="text-xs font-bold text-slate-900 mb-1.5">Fitur Inti</h3><div class="flex flex-wrap gap-1.5">' + renderPillList(state.coreFeatures, "bg-emerald-50 text-emerald-800 border-emerald-200") + '</div></div>' +
+              '<div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">' +
+                '<h3 class="text-xs font-bold text-indigo-900 mb-1.5">Deep Link &amp; Notifikasi (FCM)</h3>' +
+                '<div class="flex flex-wrap gap-1.5 mb-2">' + renderPillList(state.deepLinkOptions, "bg-white text-indigo-800 border-indigo-200") + '</div>' +
+                '<p class="text-xs text-slate-700"><strong>Perilaku Klik:</strong> ' + escapeHtml(state.notificationBehavior || "-") + '</p>' +
+              '</div>' +
+              '<div>' +
+                '<h3 class="text-xs font-bold text-slate-900 mb-1.5">Fitur Kustom &amp; User Stories</h3>' +
+                '<div class="overflow-x-auto rounded-xl border border-slate-200">' +
+                  '<table class="w-full text-left border-collapse">' +
+                    '<thead class="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-600">' +
+                      '<tr><th class="px-3 py-2 w-16">ID</th><th class="px-3 py-2">Fitur</th><th class="px-3 py-2 w-20">Prioritas</th><th class="px-3 py-2">User Story</th></tr>' +
+                    '</thead>' +
+                    '<tbody>' + customRows + '</tbody>' +
+                  '</table>' +
+                '</div>' +
+              '</div>' +
+              '<div><h3 class="text-xs font-bold text-slate-900 mb-1.5">Navigasi (' + escapeHtml(state.navigationType) + ') &amp; Daftar Layar</h3><div class="flex flex-wrap gap-1.5">' + renderPillList(screens, "bg-indigo-50 text-indigo-800 border-indigo-200") + '</div></div>' +
+              '<div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3.5">' +
+                '<h3 class="text-xs font-bold text-rose-900 mb-2">Di Luar Ruang Lingkup MVP (Out-of-Scope v1.0)</h3>' +
+                '<ul class="space-y-1">' + oosHtml + '</ul>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+
+          /* Section 3 */
+          '<section class="mb-6 print-break-inside-avoid">' +
+            '<h2 class="text-sm font-bold uppercase tracking-wider text-indigo-700 mb-3 flex items-center gap-2"><span class="w-1.5 h-4 bg-indigo-600 rounded-full"></span>3. Teknis, Arsitektur &amp; UI States</h2>' +
+            '<div class="overflow-x-auto rounded-xl border border-slate-200 mb-4">' +
+              '<table class="w-full text-left text-xs border-collapse">' +
+                '<tbody>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 w-1/3 font-semibold text-slate-700">Tech Stack</th><td class="px-3 py-2 text-slate-800">' + escapeHtml(state.techStack) + '</td></tr>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Arsitektur</th><td class="px-3 py-2 text-slate-800">' + escapeHtml(state.architecture) + '</td></tr>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Orientasi Layar</th><td class="px-3 py-2 text-slate-800">' + escapeHtml(state.screenOrientation) + '</td></tr>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Minimum / Target SDK</th><td class="px-3 py-2 text-slate-800">' + escapeHtml(state.minSdk) + ' / ' + escapeHtml(state.targetSdk) + '</td></tr>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Database / Backend</th><td class="px-3 py-2 text-slate-800">' + escapeHtml((state.databases || []).join(", ") || "-") + '</td></tr>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Backup Lokal (Offline-First)</th><td class="px-3 py-2 text-slate-800">' + escapeHtml((state.backupOptions || []).join(", ") || "-") + '</td></tr>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Integrasi</th><td class="px-3 py-2 text-slate-800">' + escapeHtml((state.integrations || []).join(", ") || "-") + '</td></tr>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Izin Android</th><td class="px-3 py-2 font-mono text-[11px] text-slate-800">' + escapeHtml((state.permissions || []).join(", ") || "-") + '</td></tr>' +
+                  '<tr><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Panduan UI/UX</th><td class="px-3 py-2 text-slate-800">' + escapeHtml(state.uiDesignGuide || "-") + '</td></tr>' +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+            '<div class="mb-4">' +
+              '<h3 class="text-xs font-bold text-slate-900 mb-1.5">Skema Data / Entitas</h3>' +
+              '<pre class="rounded-xl bg-slate-900 text-slate-100 p-3.5 text-xs font-mono whitespace-pre-wrap">' + escapeHtml(state.dataSchema || "Belum ditentukan.") + '</pre>' +
+            '</div>' +
+            '<div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">' +
+              '<h3 class="text-xs font-bold text-indigo-900 mb-2">UI States Wajib</h3>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + uiStatesHtml + '</div>' +
+            '</div>' +
+          '</section>' +
+
+          /* Section 4 */
+          '<section class="mb-6 print-break-inside-avoid">' +
+            '<h2 class="text-sm font-bold uppercase tracking-wider text-indigo-700 mb-3 flex items-center gap-2"><span class="w-1.5 h-4 bg-indigo-600 rounded-full"></span>4. Monetisasi, Legal &amp; Keamanan</h2>' +
+            '<div class="mb-3"><h3 class="text-xs font-bold text-slate-900 mb-1.5">Model Bisnis</h3><div class="flex flex-wrap gap-1.5">' + renderPillList(state.monetization, "bg-slate-100 text-slate-700 border-slate-200") + '</div></div>' +
+            '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">' +
+              '<div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">' +
+                '<h3 class="text-xs font-bold text-amber-900 mb-2">Aturan &amp; Kepatuhan AdMob</h3>' +
+                '<ul class="space-y-1">' + renderCheckListHtml(state.admobRules, "text-amber-600") + '</ul>' +
+              '</div>' +
+              '<div class="rounded-xl border border-sky-200 bg-sky-50/60 p-3.5">' +
+                '<h3 class="text-xs font-bold text-sky-900 mb-2">Checklist Keamanan API &amp; Lokal</h3>' +
+                '<ul class="space-y-1">' + renderCheckListHtml(state.securityChecklist, "text-sky-600") + '</ul>' +
+              '</div>' +
+            '</div>' +
+            '<div class="overflow-x-auto rounded-xl border border-slate-200">' +
+              '<table class="w-full text-left text-xs border-collapse">' +
+                '<tbody>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 w-1/3 font-semibold text-slate-700">AdMob App / Unit ID</th><td class="px-3 py-2 font-mono text-[11px] text-slate-800">' + escapeHtml((state.admobAppId || "Test App ID") + " / " + (state.admobUnitId || "Test Unit ID")) + '</td></tr>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Privacy Policy</th><td class="px-3 py-2 text-slate-800">' + escapeHtml(state.privacyUrl || "-") + '</td></tr>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Terms of Use</th><td class="px-3 py-2 text-slate-800">' + escapeHtml(state.termsUrl || "-") + '</td></tr>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Support Email</th><td class="px-3 py-2 text-slate-800">' + escapeHtml(state.supportEmail || "-") + '</td></tr>' +
+                  '<tr class="border-b border-slate-200"><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Data Safety Play Store</th><td class="px-3 py-2 text-slate-800">' + escapeHtml(state.dataSafety) + '</td></tr>' +
+                  '<tr><th class="bg-slate-50 px-3 py-2 font-semibold text-slate-700">Hapus Akun (Play Store)</th><td class="px-3 py-2 font-semibold ' + (state.deleteAccountFeature ? 'text-emerald-700' : 'text-slate-600') + '">' + (state.deleteAccountFeature ? "Wajib Aktif (In-App & Web)" : "Tidak Diperlukan") + '</td></tr>' +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</section>' +
+
+          /* Section 5 */
+          '<section class="print-break-inside-avoid">' +
+            '<h2 class="text-sm font-bold uppercase tracking-wider text-indigo-700 mb-3 flex items-center gap-2"><span class="w-1.5 h-4 bg-indigo-600 rounded-full"></span>5. Distribusi, Build &amp; QA Rilis</h2>' +
+            '<div class="mb-3"><h3 class="text-xs font-bold text-slate-900 mb-1.5">Target Store</h3><div class="flex flex-wrap gap-1.5">' + renderPillList(state.stores, "bg-slate-100 text-slate-700 border-slate-200") + '</div></div>' +
+            '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">' +
+              '<div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">' +
+                '<h3 class="text-xs font-bold text-slate-900 mb-2">R8 / ProGuard &amp; Signing</h3>' +
+                '<ul class="space-y-1 mb-2">' + renderCheckListHtml(state.releaseBuildOptions, "text-emerald-600") + '</ul>' +
+                '<p class="text-[11px] text-slate-600"><strong>Signing:</strong> ' + escapeHtml(state.proguardNote || "-") + '</p>' +
+              '</div>' +
+              '<div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">' +
+                '<h3 class="text-xs font-bold text-indigo-900 mb-2">QA Acceptance Checklist</h3>' +
+                '<ul class="space-y-1">' + renderCheckListHtml(state.qaChecklist, "text-indigo-600") + '</ul>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mb-3"><h3 class="text-xs font-bold text-slate-900 mb-1.5">Target Performa</h3><div class="flex flex-wrap gap-1.5">' + renderPillList(state.performance, "bg-emerald-50 text-emerald-800 border-emerald-200") + '</div></div>' +
+            '<div><h3 class="text-xs font-bold text-slate-900 mb-1.5">Estimasi Milestone</h3><pre class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs font-mono text-slate-800 whitespace-pre-wrap">' + escapeHtml(state.milestones || DEFAULT_MILESTONES) + '</pre></div>' +
+          '</section>';
+      }
+
+      /* =========================================
+         7. NAVIGATION & ACTIONS
+         ========================================= */
+      function goToStep(step) {
+        currentStep = step;
+        document.querySelectorAll(".step-tab").forEach(function (tab) {
+          var isActive = Number(tab.getAttribute("data-step")) === step;
+          tab.classList.toggle("is-active", isActive);
+        });
+        for (var i = 1; i <= 5; i++) {
+          var pane = $("step-" + i);
+          if (pane) pane.classList.toggle("hidden", i !== step);
+        }
+        var btnPrev = $("btnPrev");
+        var btnNext = $("btnNext");
+        if (btnPrev) btnPrev.disabled = step === 1;
+        if (btnNext) btnNext.textContent = step === 5 ? "Lihat Hasil" : "Selanjutnya";
+        var scrollArea = $("formScrollArea");
+        if (scrollArea) scrollArea.scrollTop = 0;
+      }
+
+      function switchMobileTab(mode) {
+        var formPanel = $("panelForm");
+        var prevPanel = $("panelPreview");
+        var tForm = $("mobTabForm");
+        var tPrev = $("mobTabPreview");
+        if (!formPanel || !prevPanel || !tForm || !tPrev) return;
+
+        if (mode === "form") {
+          formPanel.classList.remove("hidden");
+          prevPanel.classList.add("hidden");
+          tForm.className = "py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm cursor-pointer";
+          tPrev.className = "py-2 px-3 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 cursor-pointer";
+        } else {
+          formPanel.classList.add("hidden");
+          prevPanel.classList.remove("hidden");
+          prevPanel.classList.add("flex");
+          tPrev.className = "py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm cursor-pointer";
+          tForm.className = "py-2 px-3 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 cursor-pointer";
+        }
+      }
+
+      function switchOutputTab(tab) {
+        currentOutputTab = tab;
+        var tabPrd = $("tabPrd");
+        var tabPrompt = $("tabPrompt");
+        if (tabPrd && tabPrompt) {
+          if (tab === "prd") {
+            tabPrd.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer";
+            tabPrompt.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+          } else {
+            tabPrompt.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer";
+            tabPrd.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+          }
+        }
+        renderPreview();
+      }
+
+      function copyOutput() {
+        var text = currentOutputTab === "prd" ? generateMarkdownPRD() : generateAIPrompt();
+        var msg = currentOutputTab === "prd" ? "Markdown PRD berhasil disalin!" : "Prompt AI berhasil disalin!";
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(ok ? msg : "Gagal menyalin teks");
+        } catch (err) {
+          showToast("Gagal menyalin teks");
+        }
+      }
+
+      function downloadMarkdown() {
+        var md = generateMarkdownPRD();
+        var slug = String(state.appName || "android-app")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+        var filename = "PRD-" + (slug || "android-app") + ".md";
+        try {
+          var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Mengunduh " + filename);
+        } catch (err) {
+          showToast("Gagal mengunduh file");
+        }
+      }
+
+      /* =========================================
+         8. BIND EVENTS & BOOT
+         ========================================= */
+      function bindEvents() {
+        var presetSel = $("presetSelector");
+        if (presetSel) {
+          presetSel.addEventListener("change", function () {
+            var key = presetSel.value;
+            if (!key || !PRESETS[key]) return;
+            var keepAi = state.targetAi || "chatgpt";
+            state = Object.assign(clone(BASE_STATE), clone(PRESETS[key]), { targetAi: keepAi });
+            saveState();
+            syncInputsFromState();
+            renderAllGrids();
+            renderCustomFeatures();
+            renderPreview();
+            showToast("Template \"" + state.category + "\" diterapkan!");
+          });
+        }
+
+        var btnReset = $("btnReset");
+        if (btnReset) {
+          btnReset.addEventListener("click", function () {
+            state = clone(BASE_STATE);
+            saveState();
+            syncInputsFromState();
+            renderAllGrids();
+            renderCustomFeatures();
+            renderPreview();
+            goToStep(1);
+            showToast("Form berhasil di-reset");
+          });
+        }
+
+        var textBindings = [
+          "appName", "tagline", "packageName", "versionName", "versionCode",
+          "category", "problem", "solution", "kpi", "notificationBehavior",
+          "navigationType", "screenList", "outOfScopeCustom",
+          "architecture", "screenOrientation", "minSdk", "targetSdk", "dataSchema", "uiDesignGuide",
+          "uiStateLoadingDesc", "uiStateEmptyDesc", "uiStateErrorDesc", "uiStateOfflineDesc",
+          "admobAppId", "admobUnitId", "privacyUrl", "termsUrl", "supportEmail", "dataSafety",
+          "proguardNote", "milestones"
+        ];
+        textBindings.forEach(function (id) {
+          var el = $(id);
+          if (!el) return;
+          var evt = el.tagName === "SELECT" ? "change" : "input";
+          el.addEventListener(evt, function () {
+            state[id] = el.value;
+            saveState();
+            renderPreview();
+          });
+        });
+
+        var toggleBindings = {
+          uiStateLoadingEnabled: "uiStateLoadingEnabled",
+          uiStateEmptyEnabled: "uiStateEmptyEnabled",
+          uiStateErrorEnabled: "uiStateErrorEnabled",
+          uiStateOfflineEnabled: "uiStateOfflineEnabled",
+          deleteAccountToggle: "deleteAccountFeature"
+        };
+        Object.keys(toggleBindings).forEach(function (id) {
+          var el = $(id);
+          if (!el) return;
+          el.addEventListener("change", function () {
+            state[toggleBindings[id]] = Boolean(el.checked);
+            saveState();
+            renderPreview();
+          });
+        });
+
+        var btnAdd = $("btnAddFeature");
+        if (btnAdd) {
+          btnAdd.addEventListener("click", function () {
+            var nameEl = $("cfName");
+            var prioEl = $("cfPriority");
+            var storyEl = $("cfStory");
+            var name = nameEl ? nameEl.value.trim() : "";
+            if (!name) {
+              showToast("Isi nama fitur kustom dulu");
+              if (nameEl) nameEl.focus();
+              return;
+            }
+            if (!Array.isArray(state.customFeatures)) state.customFeatures = [];
+            state.customFeatures.push({
+              name: name,
+              priority: prioEl ? prioEl.value : "P0",
+              story: (storyEl && storyEl.value.trim()) || ("Sebagai pengguna, saya ingin fitur " + name + " agar kebutuhan saya terpenuhi.")
+            });
+            if (nameEl) nameEl.value = "";
+            if (storyEl) storyEl.value = "";
+            saveState();
+            renderCustomFeatures();
+            renderPreview();
+            showToast("Fitur kustom ditambahkan");
+          });
+        }
+
+        document.querySelectorAll(".step-tab").forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            goToStep(Number(tab.getAttribute("data-step")) || 1);
+          });
+        });
+
+        var btnPrev = $("btnPrev");
+        if (btnPrev) btnPrev.addEventListener("click", function () {
+          if (currentStep > 1) goToStep(currentStep - 1);
+        });
+
+        var btnNext = $("btnNext");
+        if (btnNext) btnNext.addEventListener("click", function () {
+          if (currentStep < 5) {
+            goToStep(currentStep + 1);
+          } else {
+            switchMobileTab("preview");
+          }
+        });
+
+        var mobForm = $("mobTabForm");
+        var mobPrev = $("mobTabPreview");
+        if (mobForm) mobForm.addEventListener("click", function () { switchMobileTab("form"); });
+        if (mobPrev) mobPrev.addEventListener("click", function () { switchMobileTab("preview"); });
+
+        var tabPrd = $("tabPrd");
+        var tabPrompt = $("tabPrompt");
+        if (tabPrd) tabPrd.addEventListener("click", function () { switchOutputTab("prd"); });
+        if (tabPrompt) tabPrompt.addEventListener("click", function () { switchOutputTab("prompt"); });
+
+        var btnCopy = $("btnCopy");
+        var btnDownload = $("btnDownload");
+        var btnPrint = $("btnPrint");
+        if (btnCopy) btnCopy.addEventListener("click", copyOutput);
+        if (btnDownload) btnDownload.addEventListener("click", downloadMarkdown);
+        if (btnPrint) btnPrint.addEventListener("click", function () { window.print(); });
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        syncInputsFromState();
+        renderAllGrids();
+        renderCustomFeatures();
+        bindEvents();
+        goToStep(1);
+        renderPreview();
+      });
+    })();
+  </script>
+</body>
+</html>
